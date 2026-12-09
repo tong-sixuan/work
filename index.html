@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tong Sixuan – Graphic Designer</title>
+<meta name="description" content="Identities, books, writing and small pieces by Tong Sixuan.">
+<style>
+  :root { --bg:#ffffff; --fg:#000000; --mute:#757575; --block:#ececec; --overlay:#2b44ff; --overlay-opacity:.72;
+          --sans:"Helvetica Neue", Helvetica, Arial, sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#000000; --fg:#f4f4f4; --mute:#8a8a8a; --block:#1c1c1c; }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 15px; height:100%; }
+  body { margin:0; height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;
+         background:var(--bg); color:var(--fg); line-height:1.3;
+         font-family:"Times New Roman", Times, "Liberation Serif", serif; }
+  a, button { color:inherit; font:inherit; background:none; border:0; padding:0; cursor:pointer; text-decoration:none; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid var(--fg); outline-offset:3px; }
+
+  /* Header: name on the left, the two views in the middle, all set as running text */
+  header { flex:none; display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;
+           padding:1rem 1rem .75rem; font-size:1.2rem; }
+  .hleft { position:relative; width:min(34rem,100%); }   /* same width as the bio below, so the two links end where it ends */
+  .hleft nav { position:absolute; top:0; right:0; }
+  #intro summary { list-style:none; cursor:pointer; display:block; width:max-content; }
+  #intro summary::-webkit-details-marker { display:none; }
+  #intro h1 { display:inline; font:inherit; margin:0; }
+  #intro .tog { display:block; color:var(--mute); }
+  #intro .tog::after { content:"+"; }
+  #intro[open] .tog::after { content:"\2013"; }
+  #intro .role { color:var(--mute); }
+  #intro .about { max-width:min(34rem,100%); margin-top:1rem; font-size:1rem; }
+  #intro .about p { margin:0 0 1em; }
+  #intro .about a, .tile .links a { text-decoration:underline; text-underline-offset:3px; }
+  .hright { justify-self:end; }
+  #shuffle { color:var(--mute); font-size:.95rem; }
+  #shuffle:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  .view-floor #shuffle { visibility:hidden; }
+  nav [aria-current="true"] { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+  nav a:hover { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+
+  #stage { flex:1; min-height:0; position:relative; }
+
+  /* Visual: a mosaic in the manner of testen.studio. Each row holds as many works as the floor has
+     columns, so left, right, above and below here match the edge labels on the work pages. */
+  #visualPane { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin;
+                transition:opacity .4s ease, visibility 0s; }
+  .view-floor #visualPane { opacity:0; visibility:hidden; pointer-events:none;
+                            transition:opacity .4s ease, visibility 0s linear .4s; }
+  #grid { padding:.5rem 1rem 12px; }
+  .mrow { display:flex; align-items:flex-end; gap:12px; margin-bottom:12px; }
+  .project { position:relative; flex:0 1 30%; min-width:0; cursor:pointer; }
+  .project:focus-visible { outline:1px solid var(--fg); outline-offset:4px; }
+  /* The work you last visited carries a block of colour, like a Photoshop colour-overlay layer.
+     Each work gets its own random colour from a range (see OVERLAY in the script); --overlay is only a fallback.
+     --overlay-opacity at the top of this style section sets how strong the block is. */
+  .project::after { content:""; position:absolute; inset:0; z-index:1; background:var(--ov, var(--overlay)); opacity:0;
+                    pointer-events:none; transition:opacity .45s ease; }
+  .project.here::after { opacity:var(--overlay-opacity); }
+  .project.lifted::after { display:none; }
+  .project.lifted > img, .project.lifted > video, .project.lifted > .ph, .project.lifted > .excerpt { visibility:hidden; }
+  .project.lifted .cap { display:none; }
+  .project > img, .project > video { display:block; width:100%; height:auto; }
+  .ph { width:100%; aspect-ratio:4/5; background:var(--block); color:var(--mute); font-style:italic;
+        display:flex; align-items:center; justify-content:center; padding:1rem; text-align:center; }
+  .excerpt { margin:0; width:100%; aspect-ratio:4/5; overflow:hidden; padding:1.25rem; background:var(--block); font-size:1.05rem; line-height:1.3; }
+  .project > img, .project > video, .project > .ph, .project > .excerpt, .cap { transition:opacity .15s; }
+  /* Pointing at a work swaps the picture for its caption, in the same place */
+  .cap { position:absolute; z-index:2; left:0; right:0; top:50%; transform:translateY(-50%); padding:0 1rem; text-align:center; opacity:0; pointer-events:none;
+         font-family:var(--sans); font-size:.95rem; }
+  .project:focus-visible > img, .project:focus-visible > video, .project:focus-visible > .ph, .project:focus-visible > .excerpt { opacity:0; }
+  .project:focus-visible .cap { opacity:1; }
+  @media (hover:hover) {
+    .project:hover > img, .project:hover > video, .project:hover > .ph, .project:hover > .excerpt { opacity:0; }
+    .project:hover .cap { opacity:1; }
+  }
+  .details { display:none; }
+  .ghost { box-shadow:none; }
+
+  /* Information: a floor of full-screen work pages. Only one is in view; the rest wait beside it. */
+  #floor { position:absolute; inset:0; overflow:hidden; background:var(--bg);
+           opacity:0; visibility:hidden; pointer-events:none; transition:opacity .4s ease, visibility 0s linear .4s; }
+  .view-floor #floor { opacity:1; visibility:visible; pointer-events:auto; transition:opacity .4s ease, visibility 0s; }
+  #plane { position:absolute; top:0; left:0; width:calc(var(--cols) * 100%); height:calc(var(--rows) * 100%);
+           display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-template-rows:repeat(var(--rows),1fr);
+           transform:translate(calc(var(--x) * -100% / var(--cols)), calc(var(--y) * -100% / var(--rows)));
+           transition:transform .65s cubic-bezier(.7,0,.2,1); }
+  #plane.jump { transition:none; }
+
+  .tile { min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:2.5rem 3rem 3.5rem; }
+  .tile::-webkit-scrollbar { display:none; }
+  .tile .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,22rem); gap:2rem; align-items:start; }
+  .tile .wrap.solo { grid-template-columns:minmax(0,40rem); }
+  .tile .imgs { grid-column:1; grid-row:1; display:grid; gap:12px; }
+  .tile .imgs img, .tile .imgs .ph { display:block; width:100%; height:auto; }
+  .tile .imgs .ph { aspect-ratio:4/3; }
+  .tile .info { grid-column:2; grid-row:1; position:sticky; top:2.5rem; }
+  .tile .solo .info { grid-column:1; position:static; }
+  .tile h2 { font-family:var(--sans); font-size:1.05rem; font-weight:400; margin:0 0 .25rem; }
+  .tile .meta { color:var(--mute); margin:0 0 1rem; }
+  .tile .text p { margin:0 0 1em; max-width:36rem; white-space:pre-line; }
+  .tile .lab { display:block; font-size:.85rem; font-style:italic; color:var(--mute); }
+  .tile .links a { display:block; margin-top:.4rem; }
+
+  /* Arriving from the map: the picture flies in, then the rest of the page settles in around it */
+  #floor.entering .tile .info, #floor.entering .tile .imgs > :not(:first-child) { opacity:0; }
+  #floor.entering .tile .imgs > :first-child, #floor.leaving .tile .imgs > :first-child { visibility:hidden; }
+  #floor.reveal .tile .info { animation:rise .6s cubic-bezier(.2,.7,.2,1) both; }
+  #floor.reveal .tile .imgs > :not(:first-child) { animation:fadein .6s ease .1s both; }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes fadein { from { opacity:0; } to { opacity:1; } }
+
+  /* Edge labels: they name the neighbouring work. Rest the cursor at an edge and the floor slides there. */
+  /* Side labels have no box. White text with a "difference" blend turns dark over light areas and light over dark ones,
+     so it stays readable wherever it lies on the pictures. */
+  .cue { position:absolute; z-index:3; padding:.45rem .6rem; background:none; color:#fff; mix-blend-mode:difference;
+         font-family:var(--sans); font-size:.9rem; line-height:1.25; white-space:normal; opacity:.9; }
+  .cue[hidden] { display:none; }
+  .cue:hover, .cue.charging { opacity:1; }
+  .cue::after { content:""; position:absolute; background:#fff; transition:transform .45s linear; }
+  .cue.l, .cue.r { writing-mode:vertical-rl; height:max-content; max-height:80%; top:50%; }
+  .cue.l { left:.25rem; transform:translateY(-50%) rotate(180deg); }
+  .cue.r { right:.25rem; transform:translateY(-50%); }
+  .cue.l::after, .cue.r::after { top:0; bottom:0; width:1px; left:0; transform:scaleY(0); transform-origin:top; }
+  .cue.charging.l::after, .cue.charging.r::after { transform:scaleY(1); }
+  .cue.t, .cue.b { left:50%; transform:translateX(-50%); width:max-content; max-width:min(36rem,70%); text-align:center; }
+  .cue.t { top:.25rem; } .cue.b { bottom:.25rem; }
+  .cue.t::after, .cue.b::after { left:0; right:0; height:2px; bottom:0; transform:scaleX(0); transform-origin:left; }
+  .cue.charging.t::after, .cue.charging.b::after { transform:scaleX(1); }
+
+  @media (max-width:900px) {
+    .tile { padding:1.5rem 2.25rem 3.5rem; }
+    .tile .wrap { grid-template-columns:1fr; }
+    .tile .info { order:-1; position:static; grid-column:auto; grid-row:auto; }
+    .tile .imgs { grid-column:auto; grid-row:auto; }
+  }
+  @media (max-width:700px) {
+    header { font-size:1rem; }
+    .hleft nav { right:0; text-align:right; white-space:nowrap; }
+    .mrow { justify-content:center; }
+    #shuffle, .hright { display:none; }          /* the order changes on every visit instead */
+    .cue { display:none; }                        /* no side labels on a phone: swipe sideways between works */
+    .tile { padding:1.5rem 1.25rem 3.5rem; }
+    #grid { padding:.25rem .5rem 8px; }
+    .mrow { gap:8px; margin-bottom:8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #plane, #visualPane, #floor, .cue::after, .project::after, .gtrack, .gview { transition:none; }
+    #floor.reveal .tile .info, #floor.reveal .tile .imgs > :not(:first-child) { animation:none; }
+  }
+  /* First-visit note on phones */
+  #note { position:fixed; left:.75rem; right:.75rem; bottom:calc(.75rem + env(safe-area-inset-bottom, 0px)); z-index:80;
+          display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem;
+          background:var(--fg); color:var(--bg); font-family:var(--sans); font-size:.9rem; line-height:1.3; }
+  #note[hidden] { display:none; }
+  #note button { flex:none; color:inherit; text-decoration:underline; text-underline-offset:3px; }
+  @media (min-width:701px) { #note { display:none !important; } }
+
+  /* On a wide screen the two columns of a work page scroll on their own: the wheel over the pictures moves the
+     pictures, the wheel over the text moves the text. On a narrow screen the page scrolls as one. */
+  @media (min-width:901px) {
+    .tile { overflow:hidden; padding-bottom:0; }
+    .tile .wrap { height:100%; grid-template-rows:minmax(0,1fr); align-items:stretch; }
+    .tile .imgs, .tile .info { min-height:0; overflow-y:auto; overscroll-behavior:contain; align-content:start;
+                               padding-bottom:3.5rem; scrollbar-width:thin; scrollbar-color:var(--block) transparent; }
+    .tile .info { position:static; }
+  }
+
+  /* Gallery: pictures that slide in a loop, can be paused, and open large for zooming */
+  .gal { width:100%; }
+  .gview { overflow:hidden; transition:height .4s ease; }
+  .gtrack { display:flex; transition:transform .7s cubic-bezier(.65,0,.25,1); }
+  .gtrack.nojump { transition:none; }
+  .gslide { flex:0 0 100%; min-width:0; }
+  .gslide img { cursor:zoom-in; }
+  .gbar { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin-top:.5rem;
+          font-family:var(--sans); font-size:.85rem; color:var(--mute); }
+  .gcap { flex:1; min-width:0; }
+  .gctl { flex:none; display:flex; align-items:baseline; gap:.9rem; white-space:nowrap; }
+  .gctl button:hover, #lbbar button:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  #lightbox { position:fixed; inset:0; z-index:90; background:var(--bg); }
+  #lightbox[hidden] { display:none; }
+  #lbscroll { position:absolute; inset:0 0 3.25rem 0; overflow:auto; display:flex; }
+  #lbimg { margin:auto; display:block; max-width:100vw; max-height:calc(100vh - 3.25rem); max-height:calc(100dvh - 3.25rem);
+           width:auto; height:auto; object-fit:contain; cursor:zoom-in; user-select:none; -webkit-user-drag:none; }
+  #lbimg.zoom { max-width:none; max-height:none; object-fit:fill; cursor:zoom-out; }
+  #lbbar { position:absolute; left:0; right:0; bottom:0; height:3.25rem; display:flex; align-items:center; justify-content:center;
+           gap:1.4rem; font-family:var(--sans); font-size:.9rem; color:var(--mute); background:var(--bg); }
+  #lbcount { min-width:3.5rem; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hleft">
+  <details id="intro">
+    <summary>
+      <h1>Tong Sixuan</h1><span class="tog"></span>
+    </summary>
+    <div class="about">
+      <p class="role">Graphic designer</p>
+      <p>Tong designs, edits, and writes with a primary interest in image. She collaborates closely with artists, curators, editors, and organizations to produce projects of different nature with a leading concept. Tong holds an MFA in Communications Design from Pratt Institute. </p>
+      <br><p>tongsixuan[at]protonmail.com</p>
+<p><a href="https://www.instagram.com/yourhandle/">Instagram</a></p>
+ <p>Last updated in December, 2026. </p>
+    </div>
+  </details>
+  <nav><a href="#selected-works" data-view="visual" aria-current="true">Selected Works</a>, <a href="#information" data-view="information" aria-current="false">Information</a></nav>
+  </div>
+  <div class="hright"><button id="shuffle" type="button">Shuffle</button></div>
+</header>
+
+<div id="note" role="status" hidden><span>This experience is optimized for desktop.</span><button id="noteClose" type="button">OK</button></div>
+
+<div id="stage">
+
+<div id="visualPane">
+
+<!--
+  HOW TO ADD SOMETHING
+  Copy one whole <article> ... </article> block below, paste it under the last one, and change the words.
+  Put your image files in a folder called "images" next to this file.
+
+  The Selected Works page is a mosaic and also a map of the floor. Works are shuffled on every visit (and by the
+  Shuffle button), row by row, and each row holds as many works as the floor has columns. The work pages are
+  rearranged to match, so they always sit in exactly the same places. Pointing at a work swaps
+  its picture for a caption ("credit, title"), which is written for you from data-credit and data-title.
+
+  Labels on the first line of every block:
+    id           unique, lowercase, no spaces (use dashes). It becomes the link: yoursite.com/#id
+    data-title   the name
+    data-year    the date, as "2025" or "2025/10" (shown on the work page)
+    data-type    e.g. "Book", "Identity", "Essay", "Poster, Identity"
+    data-credit  optional. Who it was for or where it appeared
+    data-format  optional. e.g. "192 pp., 225 × 170 mm". Shown under the title on the work page
+
+  The first thing inside a block is its picture in the mosaic, either a picture:   <img src="images/name.jpg" alt="describe it">
+  or a piece of text:                                                              <p class="excerpt">The opening lines.</p>
+
+  Inside <div class="details"> goes what the work page shows:
+    <p data-label="About"> ... </p>   a paragraph with a small italic label above it (Paper, Typeface, Credits ...)
+    <p> ... </p>                      a paragraph with no label (use these for long writing)
+    <img ...>                         pictures, stacked on the left in order. The first one is where the mosaic picture flies to.
+    <div class="gallery" data-caption="...">  a slideshow: put two or more <img> lines inside it. It slides in a loop, can be
+                                      paused, and opens large for zooming. data-caption (optional) sits under it.
+                                      It takes the place of one picture in the stack. Keep a normal <img> first.
+    Inside a paragraph you can use <br> for a line break (<br><br> for a blank line) and <i>italics</i>.
+    <a href="...">Words</a>           a link, for example to where it was published or lives online
+-->
+
+<main id="grid">
+  <article class="project" id="whos-out-there" tabindex="0" data-title="Who's Out There?" data-year="2026/10" data-type="Writing" data-format="Essay">
+    <img src="images/whos-out-there-cover.jpg" alt="Who's Out There? Cover" loading="lazy">
+    <div class="details">
+      <p data-label="About"><i>Who's Out There?</i> is an essay exploring the Palais Idéal, an acclaimed outsider architecture built over more than two decades by French rural postman Ferdinand Cheval. Tracing the Palace's historical background and its influences within and beyond art history, the essay examines how images shaped its conception and afterlife, engaging with works by André Breton, Pablo Picasso, John Berger, Harald Szeemann, and others.
+
+Through comparisons with other architectural practices, it investigates how images may have influenced Cheval's work and how he used photographic postcards to promote it. It also considers how their circulation shaped the cultural reception and consumption of both Cheval and the Palace.
+
+Written in Chinese, the essay was published by Tangent Essays, an online and print platform featuring writing on architecture.</p>
+<img src="images/whos-out-there-01.jpg" alt="Who's Out There? Screenshot" loading="lazy">
+      <a href="https://tangentessays.com/whos-out-there/">Read it online</a>
+    </div>
+  </article>
+
+<article class="project" id="rong-xin" tabindex="0"
+data-title="Rong Xin" data-year="2026/8" data-type="Design" data-credit="te editions" data-format="Publication">
+<img src="images/rong-xin-cover.jpg" alt="Rong Xin, Side View" loading="lazy">
+<div class="details">
+<p data-label="About"><i>Rong Xin</i> revisits Rong Xin Plaza, an unmarked mini-mall in Flushing, Queens, as a point of entry into the experiences of new immigrants in New York. Building on the 2023 exhibition Home-O-Stasis: Life and Livelihoods in Flushing, the publication brings together ten artists and scholars through short stories, personal narratives, interviews, photography, and a board game.
+
+  Responding to the editors' vision of a book that evokes the mini-mall itself, the design treats the publication as a space of multiple encounters. Distinct typographic treatments contribute to serve the content of each section, while text-image compositions, way of binding, dust-jacket folds, shape the reading experience. The book's physical form echoes the mall's juxtaposition of different voices, activities, and lived experiences.
+<br>
+12 × 17.1 cm
+256 p
+
+Offset Printing, Smyth sewn and glued block with OTA Binding, Folded dustjacket</p>
+<img src="images/rong-xin-01.jpg" alt="Rong Xin, Side View Standing" loading="lazy">
+<img src="images/rong-xin-02.jpg" alt="Rong Xin, Front & Back Cover" loading="lazy">
+<img src="images/rong-xin-03.jpg" alt="Rong Xin Plaza, Photographed by Zilan Fan" loading="lazy">
+<img src="images/rong-xin-04.jpg" alt="Rong Xin, Dustjacket Open" loading="lazy">
+<div class="gallery" data-caption="Dustjacket Folded and Unfolded">
+<img src="images/rong-xin-12.jpg" alt="Rong Xin, Dustjacket Folded" loading="lazy">
+<img src="images/rong-xin-13.jpg" alt="Rong Xin, Dustjacket Unfolded" loading="lazy">
+</div>
+<img src="images/rong-xin-05.jpg" alt="Rong Xin, Spread 1" loading="lazy">
+<img src="images/rong-xin-06.jpg" alt="Rong Xin, Spread 2" loading="lazy">
+<img src="images/rong-xin-07.jpg" alt="Rong Xin, Spread 3" loading="lazy">
+<img src="images/rong-xin-08.jpg" alt="Rong Xin, Spread 4" loading="lazy"> 
+<img src="images/rong-xin-09.jpg" alt="Rong Xin, Spread 5" loading="lazy">
+<img src="images/rong-xin-10.jpg" alt="Rong Xin, Spread 6" loading="lazy">
+<img src="images/rong-xin-11.jpg" alt="Rong Xin, Spine" loading="lazy">
+<a href="https://te-editions.com/rong-xin">Available for Purchase</a>
+</div>
+</article>
+
+ <article class="project" id="i-used-to-be-your-neighbor-bird-pit-solo-exhibition" tabindex="0"
+data-title='"I used to be your neighbor♡" Bird Pit Solo Exhibition' data-year="2026/6" data-type="Design" data-format="Identity">
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-cover.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, front cover" loading="lazy">
+<div class="details">
+<p data-label="About">“I used to be your neighbor♡” is a solo exhibition by Korean artist Bird Pit. Drawing on the artist's everyday observations of urban pigeons, the exhibition presents felt sculptures of these birds that share the city with humans. Brought from the outside into the exhibition space, the pigeons gaze back at visitors, subtly shifting the familiar relationship between humans and urban wildlife. 
+
+The identity draws on the distinctive nests of urban pigeons, whose sparse arrangements of twigs are often perceived as crude or inadequate, despite reflecting the birds' own nesting behavior. By reinterpreting these commonly overlooked traces of urban life as a form of communication, the customized typeface, Twigs New Roman, imagines pigeons leaving messages behind using the twigs of their nests. Referencing the classic serif typeface Times New Roman, its letterforms are formed by arranging actual twigs, then digitized and compiled into a functional typeface.
+
+The poster and catalogue extend this concept through simplified forms derived from the artist's work, alongside an illustration redrawn from a physical paper model of the exhibition space and the venue's visual identity. Twigs and branches were also deployed in the exhibition design. 
+<br>
+18 × 24 inch (Poster)
+5.5 × 8.5 inch (Catalogue)
+
+Artwork: Bird Pit
+Production: Bungee Space
+
+Shortlisted in Award360° 2026</p>
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-01.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, Poster" loading="lazy">
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-02.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, Poster at Bungee Space" loading="lazy">
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-03.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, Artworls" loading="lazy">
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-04.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, Pigeons and Twigs" loading="lazy">
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-05.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, Twigs New Roman Specimen" loading="lazy">
+<img src="images/i-used-to-be-your-neighbor-bird-pit-solo-exhibition-06.jpg" alt="I used to be your neighbor♡ Bird Pit Solo Exhibition, Catalogue" loading="lazy">
+</div>
+</article>
+
+  <article class="project" id="at-last-the-robot-flies" tabindex="0"
+data-title="At Last, The Robot Flies" data-year="2026/5" data-credit="Ten Books" data-type="Editorial, Design" data-format="Publication">
+<img src="images/at-last-the-robot-flies-cover.jpg" alt="At Last, The Robot Flies, Open Side View" loading="lazy">
+<div class="details">
+<p data-label="About"><i>At Last, The Robot Flies</i> is an image book presenting a collection of bird-like ornithopters. The word comes from the Greek <i>ornis</i> ("bird") and <i>pteron</i> ("wing" or "feather") and refers to aircraft that fly by flapping their wings. Ornithopters are not only a hobby for engineering enthusiasts; they are also developed for bird deterrence, falconry training, and surveillance.
+
+The book draws on images from Manu Fowler's collection. Screenshots, portraits, illustrations, and engineering plans show not only the machines but also their creators, their observers, and their flights.
+
+Through its format, sequencing, and choice of binding materials, the book shifts attention from what the images depict to the act of looking itself. Cropping, juxtaposition, and the continuity of images shape how we make connections and form an understanding of what we see.
+
+With stamp prints made with disassembled damaged copies. 
+<br>
+14 × 10.5 cm<br>
+352 p<br>
+Offset Printing, Swiss binding with sewn-glued book block, Foil stamp on cover and coated spine in 1 color</p>
+<img src="images/at-last-the-robot-flies-01.jpg" alt="At Last, The Robot Flies, Side View" loading="lazy">
+<img src="images/at-last-the-robot-flies-02.jpg" alt="At Last, The Robot Flies, Spread 1" loading="lazy">
+<img src="images/at-last-the-robot-flies-03.jpg" alt="At Last, The Robot Flies, Spread 2" loading="lazy">
+<img src="images/at-last-the-robot-flies-04.jpg" alt="At Last, The Robot Flies, Spread 3" loading="lazy">
+<img src="images/at-last-the-robot-flies-05.jpg" alt="At Last, The Robot Flies, Spread 4" loading="lazy">
+<img src="images/at-last-the-robot-flies-06.jpg" alt="At Last, The Robot Flies, Spread 5" loading="lazy">
+<img src="images/at-last-the-robot-flies-07.jpg" alt="At Last, The Robot Flies, Spread 6" loading="lazy">
+<img src="images/at-last-the-robot-flies-08.jpg" alt="At Last, The Robot Flies, Spread 7" loading="lazy">
+<img src="images/at-last-the-robot-flies-09.jpg" alt="At Last, The Robot Flies, Open Side View with Flaps" loading="lazy">
+<img src="images/at-last-the-robot-flies-10.jpg" alt="At Last, The Robot Flies, Open Side View with Spreads" loading="lazy">
+<img src="images/at-last-the-robot-flies-11.jpg" alt="At Last, The Robot Flies, Open Side View with Spreads" loading="lazy">
+<img src="images/at-last-the-robot-flies-12.jpg" alt="At Last, The Robot Flies, Stamp Prints" loading="lazy">
+<a href="https://3ssstudios.com/products/at-last-the-robot-flies">Available for Purchase</a>
+</div>
+</article>
+
+  <article class="project" id="rehearsal-art-book-fair" tabindex="0"
+data-title="Rehearsal Art Book Fair" data-year="2023/9" data-type="Editorial, Design" data-format="Identity">
+<img src="images/rehearsal-art-book-fair-cover.jpg" alt="Rehearsal Art Book Fair, front cover" loading="lazy">
+<div class="details">
+<p data-label="About">The debut of Rehearsal Art Book Fair seeks to explore and present the essence of independent art and literary publishing within highly capitalized and/or censored contexts.
+<br>
+With its main venue the rehearsing room at University Settlement, the design incorporates following elements:
+<br>*The letter "F" from fluxus poster of inclined dots resembles a checkmark after rotation<br>*The red cross of heavy paint brush stroke from Joseph Beuys' silkscreen printing work <i>3 Tonnen-Edition</i> (3 Ton Edition)<br>*Wikipedia's image example for stage positioning marks and corresponding product image.<br>*The exclamation mark comes after onomatopoeic words or imperative sentences in no matter what language; a shout of "start!" filled with emotions.<br>*A palm raised upright which may signify prohibition - can it be interpreted as an invitation when rotated?
+<br>
+Customized typeface designed with input from Chia-Ying Yu, Leila Anaïs Pyrczak, Shisi Huang, Jiaoyang Li, and Sixuan Tong, following a set of prompts reflecting on the idea and act of publishing.
+<br>
+12 × 18 inch (Brochure)<br>
+15 × 15 inch (Tote Bag), 2-color silk screen printed, 8oz cotton canvas tote</p>
+<img src="images/rehearsal-art-book-fair-cover.jpg" alt="Rehearsal Art Book Fair, front cover" loading="lazy">
+<img src="images/rehearsal-art-book-fair-01.jpg" alt="Rehearsal Art Book Fair, Design Elements Screenshot" loading="lazy">
+<img src="images/rehearsal-art-book-fair-02.jpg" alt="Rehearsal Art Book Fair, Font File Screenshot" loading="lazy">
+<img src="images/rehearsal-art-book-fair-03.jpg" alt="Rehearsal Art Book Fair, Open Call Poster" loading="lazy">
+<img src="images/rehearsal-art-book-fair-04.jpg" alt="Rehearsal Art Book Fair, Open Call Flyer" loading="lazy">
+<img src="images/rehearsal-art-book-fair-05.jpg" alt="Rehearsal Art Book Fair, Poster at Venue Entrance" loading="lazy">
+<div class="gallery" data-caption="Brochure">
+  <img src="images/rehearsal-art-book-fair-08.jpg" loading="lazy">
+  <img src="images/rehearsal-art-book-fair-09.jpg" loading="lazy">
+  <img src="images/rehearsal-art-book-fair-10.jpg" loading="lazy">
+</div>
+<br>
+<img src="images/rehearsal-art-book-fair-06.jpg" alt="Rehearsal Art Book Fair, Merchandise, 1" loading="lazy">
+<img src="images/rehearsal-art-book-fair-07.jpg" alt="Rehearsal Art Book Fair, Merchandise, 2" loading="lazy">
+<a href="https://rehearsalartbookfair.org/">Official Site</a>
+</div>
+</article>
+
+  <article class="project" id="sam-iz-dat-independent-art-publishing-by-chinese-speaking-creators" tabindex="0" data-title="Sam iz Dat: Independent Art Publishing by Chinese-Speaking Creators" data-year="2024/6" data-type="Design" data-format="Poster">
+    <img src="images/sam-iz-dat-independent-art-publishing-by-chinese-speaking-creators-cover.jpg" alt="Sam iz Dat Event Poster" loading="lazy">
+    <div class="details">
+      <p data-label="About">A presentation of independent artists' books by Chinese-speaking creators led by Shisi Huang at Thomas J. Watson Library, The Met Fifth Avenue. Works on view include photobooks, zines, and other art publications from the library's collection. Rehearsal team members Shisi Huang, Sixuan Tong, and Shuyu Peng, and Assistant Museum Librarian Raymond Lei guide guests through the books, providing a forum for the curious to converge and delve into diverse perspectives on Chinese-speaking creators' expressions in and through bookmaking.</p><br>
+<a href="https://engage.metmuseum.org/events/education/talks/public-programs/gallery-talks/fy24/sam-iz-dat-independent-art-publishing-by-chinese-speaking-creators/?_gl=1*1q8ye6d*_ga*MTM2NjA4MTcyOS4xNzE2NTY2MDc4*_ga_Y0W8DGNBTB*MTcxNzYxNzAxNC40LjEuMTcxNzYxNzY0NS4wLjAuMA..#TicketingApp">Event Details</a>
+      <img src="images/sam-iz-dat-independent-art-publishing-by-chinese-speaking-creators-01.jpg" alt="Sam iz Dat Event Poster, Detail" loading="lazy">
+      <img src="images/sam-iz-dat-independent-art-publishing-by-chinese-speaking-creators-02.jpg" alt="Sam iz Dat Event Poster, Detail" loading="lazy">
+    </div>
+  </article>
+
+  <article class="project" id="warehouse-market-new-york-edition" tabindex="0" data-title="Warehouse Market - New York City Edition" data-year="2025/7" data-type="Design" data-format="Logo, Brochure">
+    <img src="images/warehouse-market-new-york-edition-cover.jpg" alt="Warehouse Market New York City Edition, Logo" loading="lazy">
+    <div class="details"><p data-label="About">Warehouse Market New York City Edition is a three-day event (July 18-19-20) that offers a place for local artists, makers, designers & publishers to share their self-made garments, fashion- or textile- related publications & objects, and exchange knowledge about fashion and clothes in context. It is co-presented by Warehouse Amsterdam, Bungee Space, and Lunch Hour.
+
+With the Amsterdam edition has lions on the city seal as mascots, this logo for New York City edition centers on beaver. 
+
+Official records indicate that the beaver-centered seal design for New York dates back to 1623, when it was the seal of the Province of New Netherland. As noted in a report by the Scenic Society, “The intelligence and industry of these little animals, their ingenuity as house-builders and their amphibious character make them eloquent symbols also for the City of New York.”
+
+But the truth is that beavers have been hunted, trapped, and exploited for their fur, meat, and castoreum. The beaver fur trade was pivotal to early New York City's establishment and played a major role in shaping its economy. In ancient times, beaver testicles were falsely believed to contain castoreum—a chemical the animal actually secretes for scent-marking and waterproofing. In medieval bestiaries, beavers are often depicted fleeing from hunters and dogs. When escape seems impossible, the clever animal is shown biting off its own testicles and leaving them behind for the hunter—an Aesop-style survival mechanism.
+
+Now, you don't see beavers repairing waterways in Manhattan, and as a result, you rarely think of them while walking the narrow lanes between skyscrapers. It's more likely you'll encounter rats and pigeons walking down Beaver Street. This design tries to engage the audience by making them question how this strange-looking beaver (instead of a pigeon or a rat) represents New York City.<br>
+<br>
+Rework based on Warehouse Market Amsterdam's identity designed by bring your own book
+18 × 24 inch (Brochure) </p>
+<img src="images/warehouse-market-new-york-edition-cover.jpg" alt="Warehouse Market New York City Edition, Logo" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-01.jpg" alt="Warehouse Market New York City Edition, History" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-02.jpg" alt="Warehouse Market New York City Edition, Photo 1" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-03.jpg" alt="Warehouse Market New York City Edition, Photo 2" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-04.jpg" alt="Warehouse Market New York City Edition, Photo 3" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-05.jpg" alt="Warehouse Market New York City Edition, Photo 4" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-06.jpg" alt="Warehouse Market New York City Edition, Photo 5" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-07.jpg" alt="Warehouse Market New York City Edition, Photo 6" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-08.jpg" alt="Warehouse Market New York City Edition, Photo 7" loading="lazy">
+<img src="images/warehouse-market-new-york-edition-09.jpg" alt="Warehouse Market New York City Edition, Photo 8" loading="lazy">
+</div>
+  </article>
+
+  <article class="project" id="three-sites-of-forgetting" tabindex="0"
+data-title="Three Sites of Forgetting" data-year="2026/1" data-credit="Bungee Space" data-type="Design" data-format="Merchandise">
+<img src="images/three-sites-of-forgetting-cover.jpg" alt="Three Sites of Forgetting Tote Side B" loading="lazy">
+<div class="details">
+<p data-label="About">Կարմիր Ավետարան եկեղեցի (Karmir Avetaran Church) / ჟინვალი (Zhivali) / ჩახრუხაძის ქუჩა (? Chakhrukhadze St)
+
+The Karmir Avetaran Church, also known as the Red Gospel, was an Armenian church in Tbilisi. Its construction first began in 1775; on April 13, 1989, the church collapsed and was never restored.
+
+The Zhinvali Reservoir in Georgia was constructed in the 1980s by the Soviet Union. With the dam completed around 1985–1986 to supply the rapidly growing city of Tbilisi with water, the reservoir flooded several villages and historical sites in the Aragvi Gorge, some dating back to Queen Tamar’s reign in the 12th century.
+
+A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps imagery, its structure and façade were still intact as of June 2023.
+<br>
+31 × 34 cm<br>
+2-color silk screen printed, 8oz cotton canvas tote</p>
+<img src="images/three-sites-of-forgetting-01.jpg" alt="Three Sites of Forgetting Tote, Side A & B" loading="lazy">
+<img src="images/three-sites-of-forgetting-02.jpg" alt="Three Sites of Forgetting Tote, Side A Details" loading="lazy">
+<img src="images/three-sites-of-forgetting-03.jpg" alt="Three Sites of Forgetting Tote, Side B Details" loading="lazy">
+</div>
+</article>
+
+</main>
+
+</div>
+
+<section id="floor" aria-label="Information">
+  <div id="plane"></div>
+  <button class="cue l" data-dir="l" type="button" hidden></button>
+  <button class="cue r" data-dir="r" type="button" hidden></button>
+  <button class="cue t" data-dir="t" type="button" hidden></button>
+  <button class="cue b" data-dir="b" type="button" hidden></button>
+</section>
+
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Zoom" hidden>
+  <div id="lbscroll"><img id="lbimg" alt=""></div>
+  <div id="lbbar">
+    <button id="lbprev" type="button" aria-label="Previous picture">&lsaquo;</button>
+    <span id="lbcount"></span>
+    <button id="lbnext" type="button" aria-label="Next picture">&rsaquo;</button>
+    <button id="lbclose" type="button">Close</button>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="pixfilter" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix id="pixM" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.2756 4.2912 0.4332 6 -4.2"/>
+  </filter>
+</svg>
+
+<script>
+  // Shows a grey box with the image's description if a picture is missing
+  function placeholder(img) {
+    var box = document.createElement('div');
+    box.className = 'ph';
+    box.textContent = img.alt;
+    img.replaceWith(box);
+  }
+  function guard(img) {
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) { placeholder(img); }
+    else { img.addEventListener('error', function () { placeholder(img); }); }
+  }
+
+  var visualPane = document.getElementById('visualPane');
+  var grid = document.getElementById('grid');
+  var original = Array.prototype.slice.call(grid.children);
+
+  // Caption for each work, written once from its labels: "credit, title"
+  original.forEach(function (el) {
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', el.dataset.title);
+    var cap = document.createElement('div');
+    cap.className = 'cap';
+    cap.textContent = [el.dataset.title, el.dataset.credit].filter(Boolean).join(', ');
+    el.appendChild(cap);
+  });
+  document.querySelectorAll('.project > img').forEach(guard);
+
+  // One colour block per work, drawn from the bottom two rows of the "3 level RGB" chart (white is left out, since
+  // it would vanish on a white page). Colours are dealt out in random order so every work gets a different one,
+  // and the deal starts again when they run out. New colours on every visit. Edit this list to change the palette.
+  var OVERLAY_COLOURS = [
+    '#008000', '#808000', '#ff8000', '#008080', '#808080', '#ff8080', '#0080ff', '#8080ff', '#ff80ff',   // second row
+    '#00ff00', '#80ff00', '#ffff00', '#00ff80', '#80ff80', '#ffff80', '#00ffff', '#80ffff'              // third row
+  ];
+  (function colourSeries() {
+    var deck = [];
+    original.forEach(function (el) {
+      if (!deck.length) {
+        deck = OVERLAY_COLOURS.slice();
+        for (var i = deck.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+        }
+      }
+      el.style.setProperty('--ov', deck.pop());
+    });
+  })();
+
+  // 1. One order for everything, shuffled. The mosaic and the floor share it, so they always line up.
+  var openable = original.slice();
+  var count = openable.length;
+  // The layout depends on the screen, so it is worked out again whenever the window is resized or the device turns
+  var mobile, cols, rowsN, fCols, fRows, PATTERNS, OFFSETS, pattern;
+  function measure() {
+    mobile = window.innerWidth <= 700;
+    var maxCols = window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? 2 : 3;
+    cols = mobile ? 1 : Math.max(1, Math.min(maxCols, Math.ceil(Math.sqrt(count))));   // columns in the mosaic
+    rowsN = Math.max(1, Math.ceil(count / cols));
+    // The floor matches the mosaic, except on a phone, where the works sit side by side so you swipe sideways
+    fCols = mobile ? Math.max(1, count) : cols;
+    fRows = mobile ? 1 : rowsN;
+    // Mosaic rows: works of different widths, bottoms level, a hair of space between, each row nudged sideways.
+    // On a phone every work is centred instead.
+    PATTERNS = {
+      1: mobile ? [[70], [56], [80], [64]] : [[56]],
+      2: [[48, 32], [30, 44], [40, 36]],
+      3: [[38, 28, 24], [24, 34, 28], [30, 22, 36]]
+    };
+    OFFSETS = mobile ? [0] : [6, 1, 11, 3];
+    pattern = PATTERNS[cols] || PATTERNS[3];
+  }
+  measure();
+  function shuffleOrder() {
+    for (var i = openable.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = openable[i]; openable[i] = openable[j]; openable[j] = tmp;
+    }
+  }
+  function buildMosaic() {
+    var oldRows = Array.prototype.slice.call(grid.querySelectorAll('.mrow'));
+    var po = Math.floor(Math.random() * pattern.length), oo = Math.floor(Math.random() * OFFSETS.length);
+    for (var r = 0; r < rowsN; r++) {
+      var row = document.createElement('div');
+      row.className = 'mrow';
+      row.style.marginLeft = OFFSETS[(r + oo) % OFFSETS.length] + '%';
+      var widths = pattern[(r + po) % pattern.length];
+      openable.slice(r * cols, (r + 1) * cols).forEach(function (el, k) {
+        el.style.flexBasis = widths[k] + '%';
+        row.appendChild(el);
+      });
+      grid.appendChild(row);
+    }
+    oldRows.forEach(function (rw) { rw.remove(); });
+  }
+  shuffleOrder();
+  buildMosaic();
+
+  // Open a work on the floor
+  function openWork(el) { location.hash = el.id; }
+  visualPane.addEventListener('click', function (e) {
+    var p = e.target.closest('.project');
+    if (p) { openWork(p); }
+  });
+  visualPane.addEventListener('keydown', function (e) {
+    var p = e.target.closest('.project');
+    if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWork(p); }
+  });
+
+  // 2. The floor: every work is one full-screen tile, in the same place as in the mosaic
+  var floorEl = document.getElementById('floor');
+  var plane = document.getElementById('plane');
+  plane.style.setProperty('--cols', fCols);
+  plane.style.setProperty('--rows', fRows);
+
+  var pos = {}, tiles = {}, cell = {};
+  var currentId = null;
+
+  // The scrolling parts of a work page: the two columns on a wide screen, the whole page on a narrow one
+  function scrollers(tile) {
+    if (window.matchMedia('(min-width: 901px)').matches) { return [tile.querySelector('.imgs'), tile.querySelector('.info')]; }
+    return [tile];
+  }
+  function atLimit(tile, dir) {          // dir -1 = top, 1 = bottom; true when there is nothing left to scroll that way
+    return scrollers(tile).every(function (sc) {
+      return dir < 0 ? sc.scrollTop <= 0 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+    });
+  }
+  function resetScroll(tile) {
+    tile.scrollTop = 0;
+    scrollers(tile).forEach(function (sc) { sc.scrollTop = 0; });
+  }
+
+  // Galleries and the zoom view. A gallery is a group of pictures that slides in a loop. It pauses on request,
+  // while the pointer rests on it, when it is off screen, and when someone has asked for reduced motion.
+  var lb = document.getElementById('lightbox'), lbScroll = document.getElementById('lbscroll'), lbImg = document.getElementById('lbimg');
+  var lbCount = document.getElementById('lbcount'), lbPrevBtn = document.getElementById('lbprev'), lbNextBtn = document.getElementById('lbnext');
+  var lbOpen = false, lbList = [], lbIndex = 0, lbFrom = null, lbZoomed = false, lbDragMoved = false, pan = null;
+
+  function lbShow(i) {
+    lbIndex = (i + lbList.length) % lbList.length;
+    lbZoomed = false;
+    lbImg.classList.remove('zoom');
+    lbImg.style.width = '';
+    lbImg.src = lbList[lbIndex].src;
+    lbImg.alt = lbList[lbIndex].alt;
+    var many = lbList.length > 1;
+    lbCount.textContent = many ? (lbIndex + 1) + ' / ' + lbList.length : '';
+    lbPrevBtn.hidden = !many; lbNextBtn.hidden = !many;
+    lbScroll.scrollLeft = 0; lbScroll.scrollTop = 0;
+  }
+  function openLightbox(list, i, from) {
+    lbList = list; lbFrom = from || null; lbOpen = true;
+    lb.hidden = false;
+    lbShow(i);
+    document.getElementById('lbclose').focus();
+  }
+  function closeLightbox() {
+    lb.hidden = true; lbOpen = false;
+    lbImg.removeAttribute('src');
+    if (lbFrom) { lbFrom.focus(); }
+  }
+  // Click the picture to zoom in on the spot you clicked; click again to zoom out. Drag, scroll or swipe to move around.
+  lbImg.addEventListener('click', function (e) {
+    if (lbDragMoved) { return; }
+    if (!lbZoomed) {
+      var r = lbImg.getBoundingClientRect();
+      var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      lbImg.style.width = Math.max(lbImg.naturalWidth, r.width * 1.8) + 'px';
+      lbImg.classList.add('zoom');
+      lbZoomed = true;
+      lbScroll.scrollLeft = Math.max(0, fx * lbImg.offsetWidth - lbScroll.clientWidth / 2);
+      lbScroll.scrollTop = Math.max(0, fy * lbImg.offsetHeight - lbScroll.clientHeight / 2);
+    } else {
+      lbZoomed = false;
+      lbImg.classList.remove('zoom');
+      lbImg.style.width = '';
+    }
+  });
+  lbScroll.addEventListener('click', function (e) { if (e.target === lbScroll && !lbDragMoved) { closeLightbox(); } });
+  lbScroll.addEventListener('pointerdown', function (e) {
+    if (!lbZoomed || (e.pointerType === 'mouse' && e.button !== 0)) { return; }
+    pan = { x: e.clientX, y: e.clientY, sl: lbScroll.scrollLeft, st: lbScroll.scrollTop, moved: false };
+  });
+  lbScroll.addEventListener('pointermove', function (e) {
+    if (!pan) { return; }
+    var dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (!pan.moved) {
+      if (Math.abs(dx) + Math.abs(dy) < 5) { return; }
+      pan.moved = true;
+      try { lbScroll.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+    }
+    lbScroll.scrollLeft = pan.sl - dx;
+    lbScroll.scrollTop = pan.st - dy;
+  });
+  function endPan() {
+    if (pan && pan.moved) { lbDragMoved = true; setTimeout(function () { lbDragMoved = false; }, 60); }
+    pan = null;
+  }
+  lbScroll.addEventListener('pointerup', endPan);
+  lbScroll.addEventListener('pointercancel', endPan);
+  lbPrevBtn.addEventListener('click', function () { lbShow(lbIndex - 1); });
+  lbNextBtn.addEventListener('click', function () { lbShow(lbIndex + 1); });
+  document.getElementById('lbclose').addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', function (e) {
+    if (!lbOpen) { return; }
+    e.stopImmediatePropagation();          // while the zoom view is open, the keys belong to it and not to the floor
+    if (e.key === 'Escape') { closeLightbox(); }
+    else if (e.key === 'ArrowLeft') { lbShow(lbIndex - 1); }
+    else if (e.key === 'ArrowRight') { lbShow(lbIndex + 1); }
+  });
+
+  function buildGallery(src) {
+    var list = Array.prototype.map.call(src.querySelectorAll('img'), function (i) { return { src: i.getAttribute('src'), alt: i.alt }; });
+    var n = list.length;
+    var wrap = document.createElement('div'); wrap.className = 'gal';
+    var view = document.createElement('div'); view.className = 'gview';
+    var track = document.createElement('div'); track.className = 'gtrack';
+    var slideEls = [];
+    var idx = 0, lock = false, playing = n > 1 && !prefersReduced(), hover = false, inView = false, started = false;
+
+    function fit() {                     // the frame takes the height of the picture on show
+      var el = slideEls[idx % n] && slideEls[idx % n].firstElementChild;
+      var h = el ? el.offsetHeight : 0;
+      if (h > 4) { view.style.height = h + 'px'; }
+    }
+    function makeSlide(s, copy) {
+      var d = document.createElement('div'); d.className = 'gslide';
+      var im = document.createElement('img');
+      im.loading = 'lazy'; im.src = s.src; im.alt = copy ? '' : s.alt;
+      if (copy) { d.setAttribute('aria-hidden', 'true'); }
+      d.appendChild(im);
+      im.addEventListener('load', fit);
+      im.addEventListener('click', function () { openLightbox(list, idx % n, zoomBtn); });
+      guard(im);
+      return d;
+    }
+    list.forEach(function (s) { var d = makeSlide(s, false); slideEls.push(d); track.appendChild(d); });
+    if (n > 1) { track.appendChild(makeSlide(list[0], true)); }   // a copy of the first picture lets the loop slide on round
+    view.appendChild(track);
+
+    var bar = document.createElement('div'); bar.className = 'gbar';
+    var cap = document.createElement('span'); cap.className = 'gcap'; cap.textContent = src.dataset.caption || '';
+    var ctl = document.createElement('span'); ctl.className = 'gctl';
+    function button(label, aria, fn) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-label', aria);
+      b.addEventListener('click', fn); return b;
+    }
+    var count = document.createElement('span');
+    var prevBtn = button('\u2039', 'Previous picture', function () { step(-1); });
+    var nextBtn = button('\u203a', 'Next picture', function () { step(1); });
+    var playBtn = button('Pause', 'Pause the slideshow', function () { playing = !playing; syncPlay(); });
+    var zoomBtn = button('Zoom', 'Open large to zoom in', function () { openLightbox(list, idx % n, zoomBtn); });
+    if (n > 1) { ctl.appendChild(prevBtn); ctl.appendChild(count); ctl.appendChild(nextBtn); ctl.appendChild(playBtn); }
+    ctl.appendChild(zoomBtn);
+    bar.appendChild(cap); bar.appendChild(ctl);
+    wrap.appendChild(view); wrap.appendChild(bar);
+
+    function show(animate) {
+      track.classList.toggle('nojump', !animate);
+      track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+      if (!animate) { void track.offsetWidth; }
+    }
+    function label() { count.textContent = ((idx % n) + 1) + ' / ' + n; }
+    function syncPlay() {
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      playBtn.setAttribute('aria-label', playing ? 'Pause the slideshow' : 'Play the slideshow');
+    }
+    function step(d) {
+      if (n < 2 || lock) { return; }
+      if (prefersReduced()) { idx = (idx + d + n) % n; show(false); label(); fit(); return; }
+      lock = true;
+      setTimeout(function () { lock = false; }, 780);
+      if (d < 0 && idx === 0) { idx = n; show(false); }
+      idx += d;
+      show(true); label(); fit();
+    }
+    track.addEventListener('transitionend', function (e) {
+      if (e.target === track && e.propertyName === 'transform' && idx === n) { idx = 0; show(false); label(); }
+    });
+    if (n > 1) { label(); syncPlay(); }
+
+    setInterval(function () {
+      if (playing && !hover && inView && !lbOpen && floorActive() && !document.hidden) { step(1); }
+    }, 4500);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView && !started) {          // load the other pictures as soon as the gallery first comes into view
+          started = true;
+          Array.prototype.forEach.call(track.querySelectorAll('img'), function (i) { i.loading = 'eager'; });
+        }
+      }, { threshold: 0.4 }).observe(view);
+    } else { inView = true; }
+    wrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; } });
+    wrap.addEventListener('pointerleave', function () { hover = false; });
+    wrap.addEventListener('focusin', function () { hover = true; });
+    wrap.addEventListener('focusout', function () { hover = false; });
+    // A sideways swipe moves the gallery, and not the whole floor
+    var tx = 0, ty = 0;
+    view.addEventListener('touchstart', function (e) { e.stopPropagation(); tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    view.addEventListener('touchend', function (e) {
+      e.stopPropagation();
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 40 && Math.abs(dy) < Math.abs(dx) * 0.6) { step(dx < 0 ? 1 : -1); }
+    }, { passive: true });
+    window.addEventListener('resize', fit);
+    return wrap;
+  }
+
+  function buildTile(el) {
+    var tile = document.createElement('div');
+    tile.className = 'tile';
+    var wrap = document.createElement('div');
+    wrap.className = 'wrap';
+    var imgs = document.createElement('div');
+    imgs.className = 'imgs';
+    var info = document.createElement('div');
+    info.className = 'info';
+    var h2 = document.createElement('h2');
+    h2.textContent = el.dataset.title;
+    var meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = [el.dataset.year, el.dataset.type, el.dataset.credit, el.dataset.format].filter(Boolean).join(', ');
+    var text = document.createElement('div');
+    text.className = 'text';
+    var links = document.createElement('div');
+    links.className = 'links';
+    Array.prototype.forEach.call(el.querySelector('.details').children, function (n) {
+      if (n.tagName === 'P') {
+        var p = document.createElement('p');
+        if (n.dataset.label) {
+          var l = document.createElement('span');
+          l.className = 'lab';
+          l.textContent = n.dataset.label;
+          p.appendChild(l);
+        }
+        // The paragraph keeps its line breaks, italics and links. A <br> alone on its line means a blank line;
+        // any other <br> is a single line break.
+        var html = n.innerHTML.trim()
+          .replace(/\n[ \t]*<br\s*\/?>[ \t]*\n/gi, '<br><br>')
+          .replace(/\s*<br\s*\/?>\s*/gi, '<br>');
+        p.insertAdjacentHTML('beforeend', html);
+        Array.prototype.forEach.call(p.querySelectorAll('a'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+        text.appendChild(p);
+      } else if (n.classList && n.classList.contains('gallery')) {
+        imgs.appendChild(buildGallery(n));
+      } else if (n.tagName === 'IMG') {
+        var im = document.createElement('img');
+        im.loading = 'lazy'; im.src = n.getAttribute('src'); im.alt = n.alt;
+        imgs.appendChild(im);
+        guard(im);
+      } else if (n.tagName === 'A') {
+        var a = document.createElement('a');
+        a.href = n.href; a.textContent = n.textContent; a.target = '_blank'; a.rel = 'noopener';
+        links.appendChild(a);
+      }
+    });
+    info.appendChild(h2); info.appendChild(meta); info.appendChild(text); info.appendChild(links);
+    wrap.appendChild(imgs); wrap.appendChild(info);
+    if (!imgs.children.length) { wrap.classList.add('solo'); }
+    tile.appendChild(wrap);
+    return tile;
+  }
+
+  original.forEach(function (el) {
+    var t = buildTile(el);
+    tiles[el.id] = t;
+    plane.appendChild(t);
+  });
+  // Put each tile where its thumbnail sits in the mosaic (run again after every shuffle)
+  function placeTiles() {
+    pos = {}; cell = {};
+    openable.forEach(function (el, i) {
+      var x = i % fCols, y = Math.floor(i / fCols);
+      pos[el.id] = { x: x, y: y };
+      cell[x + ',' + y] = el;
+      tiles[el.id].style.gridColumn = String(x + 1);
+      tiles[el.id].style.gridRow = String(y + 1);
+    });
+  }
+  placeTiles();
+
+  var vectors = { l: [-1, 0], r: [1, 0], t: [0, -1], b: [0, 1] };
+  var cues = {};
+  Array.prototype.forEach.call(floorEl.querySelectorAll('.cue'), function (c) {
+    cues[c.dataset.dir] = c;
+    c.addEventListener('click', function () { clearDwell(); move(c.dataset.dir); });
+  });
+
+  function neighbor(dir) {
+    var p = pos[currentId];
+    if (!p) { return null; }
+    var v = vectors[dir];
+    return cell[(p.x + v[0]) + ',' + (p.y + v[1])] || null;
+  }
+  function updateCues() {
+    Object.keys(cues).forEach(function (dir) {
+      var nb = neighbor(dir);
+      cues[dir].hidden = !nb;
+      cues[dir].textContent = nb ? nb.dataset.title : '';
+      if (nb) { cues[dir].setAttribute('aria-label', 'Go to ' + nb.dataset.title); }
+    });
+  }
+  function goTo(id, animate) {
+    var p = pos[id];
+    if (!p) { return; }
+    currentId = id;
+    if (!animate) { plane.classList.add('jump'); }
+    plane.style.setProperty('--x', p.x);
+    plane.style.setProperty('--y', p.y);
+    if (!animate) { void plane.offsetWidth; plane.classList.remove('jump'); }
+    resetScroll(tiles[id]);
+    updateCues();
+  }
+  var busy = false;
+  function remember(id) {
+    // Updates the address bar so each work has a shareable link. Some sandboxed previews forbid this, so fail quietly.
+    try { history.replaceState(null, '', '#' + id); } catch (err) { /* the floor still works without it */ }
+  }
+  function move(dir) {
+    var nb = neighbor(dir);
+    if (!nb || busy) { return false; }
+    busy = true;
+    setTimeout(function () { busy = false; }, 700);
+    goTo(nb.id, true);
+    remember(nb.id);
+    return true;
+  }
+
+  // Cursor at an edge: rest there for a moment and the floor slides to the neighbouring work.
+  var dwell = null, charging = null, armed = true;
+  function clearDwell() {
+    clearTimeout(dwell);
+    dwell = null;
+    if (charging) { cues[charging].classList.remove('charging'); charging = null; }
+  }
+  function zoneAt(x, y) {
+    var r = floorEl.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) { return null; }
+    var tx = Math.max(56, r.width * 0.07), ty = Math.max(48, r.height * 0.1);
+    var best = null, bestScore = 1;
+    [['l', (x - r.left) / tx], ['r', (r.right - x) / tx], ['t', (y - r.top) / ty], ['b', (r.bottom - y) / ty]]
+      .forEach(function (d) { if (d[1] < bestScore) { bestScore = d[1]; best = d[0]; } });
+    return best;
+  }
+  function floorActive() { return document.body.classList.contains('view-floor'); }
+
+  document.addEventListener('mousemove', function (e) {
+    if (!floorActive() || e.buttons || lbOpen) { return; }
+    var dir = zoneAt(e.clientX, e.clientY);
+    if (!dir) { armed = true; clearDwell(); return; }
+    if (!armed || busy || !neighbor(dir)) { if (charging !== dir) { clearDwell(); } return; }
+    if (charging === dir) { return; }
+    clearDwell();
+    charging = dir;
+    cues[dir].classList.add('charging');
+    dwell = setTimeout(function () { clearDwell(); armed = false; move(dir); }, 450);
+  });
+
+  // Keys: left and right always move; up and down move once the page has been scrolled to its end.
+  document.addEventListener('keydown', function (e) {
+    if (!floorActive() || lbOpen || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var t = tiles[currentId];
+    if (e.key === 'Escape') { location.hash = 'selected-works'; }
+    else if (e.key === 'ArrowLeft') { move('l'); }
+    else if (e.key === 'ArrowRight') { move('r'); }
+    else if (e.key === 'ArrowUp' && atLimit(t, -1)) { if (move('t')) { e.preventDefault(); } }
+    else if (e.key === 'ArrowDown' && atLimit(t, 1)) { if (move('b')) { e.preventDefault(); } }
+  });
+
+  // Touch: swipe sideways to move. Up and down are reached with the edge labels.
+  var sx = 0, sy = 0;
+  floorEl.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  floorEl.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.6) { move(dx < 0 ? 'r' : 'l'); }
+  }, { passive: true });
+
+  // 3. Moving between the map and the floor. The picture you chose travels: it grows from its place in the
+  //    mosaic to its place on the work page while the two views cross-fade, and the same in reverse.
+  var tr = null;
+  function prefersReduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function setView(v) {
+    document.body.classList.toggle('view-floor', v === 'floor');
+    var shown = v === 'floor' ? 'information' : 'visual';
+    document.querySelectorAll('nav [data-view]').forEach(function (a) {
+      a.setAttribute('aria-current', a.dataset.view === shown ? 'true' : 'false');
+    });
+  }
+  function makeGhost(node, rect) {
+    var g = node.tagName === 'IMG' ? node.cloneNode() : node.cloneNode(true);
+    g.removeAttribute('id'); g.removeAttribute('loading');
+    g.classList.add('ghost');
+    g.style.cssText = 'position:fixed;margin:0;z-index:60;pointer-events:none;object-fit:cover;max-width:none;max-height:none;' +
+      'left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px;';
+    document.body.appendChild(g);
+    return g;
+  }
+  function fly(ghost, from, to, done) {
+    if (!ghost.animate) { done(); return; }
+    var a = ghost.animate([
+      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' },
+      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px' }
+    ], { duration: 760, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+    tr = { anim: a, cleanup: done };
+    a.onfinish = function () { tr = null; done(); };
+  }
+  function endTransition() {
+    if (tr) { var t = tr; tr = null; t.anim.cancel(); t.cleanup(); }
+  }
+  function flyable(node) { return node && (node.tagName === 'IMG' || node.classList.contains('ph')); }
+
+  // ---- The dot dissolve, used when a work opens ---------------------------------------------------------------
+  // The picture you chose breaks into thousands of fine dots of uneven size, each carrying the colour of the spot it
+  // came from. The darker dots drop away first. The lighter ones that are left travel across the screen and regroup
+  // as the first picture of the work page, taking on its colours, and the darker dots come back as they settle.
+  // It is drawn on a canvas, and an SVG filter decides how dark a dot may be before it clears, so it also works when
+  // the pictures are opened straight from a folder (where a browser will not let a page read their pixels).
+  //   count: how many dots at most. More dots means finer dots (14000 to 24000 is a sensible range). With adapt on, a slower
+  //          computer is given fewer dots automatically so the motion stays smooth; set adapt to false to always use count.
+  //   size:  how big each dot is, as a share of the space it has. Smaller means finer, sparser dots.
+  //   out, travel, back, fade: how long each stage lasts, in milliseconds.
+  var DOTS = { count: 14000, adapt: true, size: 0.2, out: 200, travel: 200, back: 240, fade: 200 };
+  var DOT_SLOPE = 6, DOT_MIN = -0.3;
+
+  function dotShrink(img, cols, rows) {                           // a small copy of a picture, one texel per dot
+    var w = img.naturalWidth, h = img.naturalHeight, src = img, c, x;
+    while (w / 2 >= cols * 2 && h / 2 >= rows * 2) {              // halve step by step so the colours average well
+      w = Math.round(w / 2); h = Math.round(h / 2);
+      c = document.createElement('canvas'); c.width = w; c.height = h;
+      x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, w, h);
+      src = c;
+    }
+    c = document.createElement('canvas'); c.width = cols; c.height = rows;
+    x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(src, 0, 0, cols, rows);
+    return c;
+  }
+  function dotThreshold(c) {                                      // how bright a dot must be to survive the dark drop-out
+    try {
+      var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, v = [];
+      for (var i = 0; i < d.length; i += 4) { v.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255); }
+      v.sort(function (a, b) { return a - b; });
+      return Math.min(0.6, Math.max(0.3, v[Math.floor(v.length * 0.5)]));
+    } catch (err) { return 0.5; }                                 // pictures opened straight from disk cannot be read: use a middle value
+  }
+  function dotEase(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function dotLerp(a, b, p) { return a + (b - a) * p; }
+  function dotClamp(x) { return Math.max(0, Math.min(1, x)); }
+
+  function dotDraw(x, tiny, tx, ty, cx, cy, s) {                  // one dot: three overlapping rectangles make a rounded shape
+    x.drawImage(tiny, tx, ty, 1, 1, cx - s * 0.5, cy - s * 0.3, s, s * 0.6);
+    x.drawImage(tiny, tx, ty, 1, 1, cx - s * 0.3, cy - s * 0.5, s * 0.6, s);
+    x.drawImage(tiny, tx, ty, 1, 1, cx - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.84);
+  }
+  function dotBudget() {                                          // how many dots this device can move in one frame
+    var c = document.createElement('canvas'), src = document.createElement('canvas');
+    c.width = c.height = 200; src.width = src.height = 8;
+    var x = c.getContext('2d'), i, t, ms;
+    x.imageSmoothingEnabled = false;
+    for (i = 0; i < 600; i++) { dotDraw(x, src, 1, 1, i % 190 + 2, (i * 7) % 190 + 2, 3.3); }     // warm-up
+    t = performance.now();
+    for (i = 0; i < 2500; i++) { dotDraw(x, src, 1, 1, i % 190 + 2, (i * 7) % 190 + 2, 2 + (i % 5)); }
+    ms = Math.max(0.05, performance.now() - t);
+    return Math.round(Math.max(5000, Math.min(DOTS.count, 2500 / ms * 14)));                       // about 14 ms of drawing per frame
+  }
+
+  function pixelEnter(thumb, dst, from, onReveal, onDone) {
+    var W = window.innerWidth, H = window.innerHeight, dpr = 1;
+    function layer(w, h) {
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr));
+      var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { c: c, x: x };
+    }
+    var dr = dst.getBoundingClientRect();                         // the canvas only needs to cover the journey from one picture to the other
+    var bx = Math.max(0, Math.floor(Math.min(from.left, dr.left) - 70)), by = Math.max(0, Math.floor(Math.min(from.top, dr.top) - 70));
+    var bw = Math.min(W, Math.ceil(Math.max(from.right, dr.right) + 70)) - bx, bh = H - by;
+    var main = layer(bw, bh), cv = main.c, ctx = main.x;
+    ctx.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
+    cv.style.cssText = 'position:fixed;left:' + bx + 'px;top:' + by + 'px;width:' + bw + 'px;height:' + bh + 'px;z-index:60;pointer-events:none;filter:url(#pixfilter);';
+    document.body.appendChild(cv);
+    var fM = document.getElementById('pixM');
+    // Alpha follows brightness: alpha = slope * (brightness - T), and stays clear where there was nothing drawn.
+    var lastT = null;
+    function setT(T) {
+      if (lastT !== null && Math.abs(T - lastT) < 0.002) { return; }
+      lastT = T;
+      fM.setAttribute('values', '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  ' + (0.2126 * DOT_SLOPE).toFixed(4) + ' ' + (0.7152 * DOT_SLOPE).toFixed(4) + ' ' +
+        (0.0722 * DOT_SLOPE).toFixed(4) + ' 6 ' + (-DOT_SLOPE * T - 6).toFixed(4));
+    }
+    setT(DOT_MIN);
+
+    var ar = thumb.naturalHeight / thumb.naturalWidth;
+    var rf = { x: from.left, y: from.top, w: from.width, h: from.height };
+    var N, tw, th, U, V, SZ, DL, AX, AY, TX, TY, BQ, dsS;
+    var tS = null, Th = 0.5, dotsS = null, tD = null, dotsD = null, to = null, ready = false;
+    var WOB = [];
+    for (var w = -7; w <= 7; w++) { WOB.push(w > 0 ? 'rgba(255,255,255,' + (w / 7 * 0.16).toFixed(3) + ')' : 'rgba(0,0,0,' + (-w / 7 * 0.16).toFixed(3) + ')'); }
+
+    function generate(count) {
+      // Every dot has a home in the picture (u, v from 0 to 1), a size, a delay and a little detour, all uneven.
+      var gw = Math.max(8, Math.round(Math.sqrt(count / ar))), gh = Math.max(8, Math.round(count / gw)), i;
+      N = gw * gh;
+      U = new Float32Array(N); V = new Float32Array(N); SZ = new Float32Array(N); DL = new Float32Array(N);
+      AX = new Float32Array(N); AY = new Float32Array(N); TX = new Int16Array(N); TY = new Int16Array(N); BQ = new Int8Array(N);
+      tw = Math.round(gw * 1.15); th = Math.round(gh * 1.15);
+      for (i = 0; i < N; i++) {
+        U[i] = ((i % gw) + Math.random()) / gw;
+        V[i] = (Math.floor(i / gw) + Math.random()) / gh;
+        SZ[i] = 0.45 + Math.pow(Math.random(), 1.6) * 1.3;
+        DL[i] = Math.random() * 0.5;
+        AX[i] = (Math.random() - 0.5) * 90;
+        AY[i] = (Math.random() - 0.5) * 90;
+        TX[i] = Math.min(tw - 1, (U[i] * tw) | 0);
+        TY[i] = Math.min(th - 1, (V[i] * th) | 0);
+        BQ[i] = Math.round((Math.random() * 2 - 1) * 7);        // a small brightness wobble, so dots of one colour clear at different moments
+      }
+    }
+    function wobble(tiny) {                                       // bake the brightness wobble into the small copy
+      var x = tiny.getContext('2d'), last = 99;
+      for (var k = 0; k < N; k++) {
+        var b = BQ[k];
+        if (b === 0) { continue; }
+        if (b !== last) { x.fillStyle = WOB[b + 7]; last = b; }
+        x.fillRect(TX[k], TY[k], 1, 1);
+      }
+      return tiny;
+    }
+    function scatter(layerX, tiny, w, h) {                        // all the dots at rest, on a layer the size of the picture
+      var x = layerX.x, ds = DOTS.size * Math.sqrt(w * h / N);
+      x.imageSmoothingEnabled = false;
+      for (var k = 0; k < N; k++) {
+        var s = ds * SZ[k];
+        dotDraw(x, tiny, TX[k], TY[k], U[k] * w, V[k] * h, s);
+      }
+    }
+    function prepDest() {                                         // the second picture has to be loaded and laid out
+      if (ready) { return true; }
+      if (!tS || !(dst.complete && dst.naturalWidth)) { return false; }
+      var r = dst.getBoundingClientRect();
+      if (r.height < 4) { return false; }
+      to = { x: r.left, y: r.top, w: r.width, h: r.height };
+      tD = wobble(dotShrink(dst, tw, th));
+      dotsD = layer(to.w, to.h);
+      scatter(dotsD, tD, to.w, to.h);
+      ready = true;
+      return true;
+    }
+    dst.loading = 'eager';
+    dst.addEventListener('load', function () { prepDest(); });
+
+    function travel(f) {
+      var dsD = DOTS.size * Math.sqrt(to.w * to.h / N);
+      ctx.imageSmoothingEnabled = false;
+      for (var k = 0; k < N; k++) {
+        var p = dotEase(dotClamp((f - DL[k]) / 0.5)), arc = Math.sin(Math.PI * p);
+        var x = dotLerp(rf.x + U[k] * rf.w, to.x + U[k] * to.w, p) + arc * AX[k];
+        var y = dotLerp(rf.y + V[k] * rf.h, to.y + V[k] * to.h, p) + arc * AY[k];
+        var s = dotLerp(dsS, dsD, p) * SZ[k];
+        dotDraw(ctx, p < 0.5 ? tS : tD, TX[k], TY[k], x, y, s);
+      }
+    }
+
+    var t0 = 0, stall = 0, holdSince = 0, raf = 0, stopped = false, revealed = false, finished = false;
+    function reveal() { if (!revealed) { revealed = true; onReveal(); } }
+    function end() { if (!finished) { finished = true; cv.remove(); onDone(); } }
+    function finish() {
+      if (stopped) { return; }
+      stopped = true; tr = null;
+      cancelAnimationFrame(raf);
+      reveal();
+      cv.style.transition = 'opacity ' + DOTS.fade + 'ms ease';
+      cv.style.opacity = '0';
+      setTimeout(end, DOTS.fade + 30);
+    }
+    function frame(now) {
+      if (stopped) { return; }
+      var t = Math.max(0, now - t0 - stall);                      // the first frame can be stamped a hair before the start
+      if (t >= DOTS.out && !prepDest()) {                         // wait for the second picture, but not for ever
+        if (!holdSince) { holdSince = now; }
+        if (now - holdSince > 1500) { finish(); return; }
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      if (holdSince) { stall += now - holdSince; holdSince = 0; t = Math.max(0, now - t0 - stall); }
+      var f;
+      ctx.clearRect(bx, by, bw, bh);
+      if (t < DOTS.out) {                                         // 1. the picture breaks into dots, and the dark dots drop out
+        f = t / DOTS.out;
+        ctx.globalAlpha = 1; ctx.drawImage(dotsS.c, rf.x, rf.y, rf.w, rf.h);
+        var a = 1 - dotEase(dotClamp(f / 0.45));
+        if (a > 0) { ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.drawImage(thumb, rf.x, rf.y, rf.w, rf.h); ctx.globalAlpha = 1; }
+        setT(dotLerp(DOT_MIN, Th, dotEase(dotClamp((f - 0.25) / 0.75))));
+      } else if (t < DOTS.out + DOTS.travel) {                    // 2. the light dots travel and regroup
+        travel((t - DOTS.out) / DOTS.travel);
+        setT(Th);
+      } else if (t < DOTS.out + DOTS.travel + DOTS.back) {        // 3. they settle into the picture and the dark dots return
+        f = (t - DOTS.out - DOTS.travel) / DOTS.back;
+        ctx.imageSmoothingEnabled = true;
+        ctx.globalAlpha = dotEase(dotClamp((f - 0.15) / 0.7)); ctx.drawImage(dst, to.x, to.y, to.w, to.h);
+        ctx.globalAlpha = 1 - dotEase(dotClamp((f - 0.7) / 0.3)); ctx.drawImage(dotsD.c, to.x, to.y, to.w, to.h);
+        ctx.globalAlpha = 1;
+        setT(dotLerp(Th, DOT_MIN, dotEase(dotClamp(f / 0.8))));
+        if (f > 0.85) { reveal(); }
+      } else { finish(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    tr = { anim: { cancel: function () { stopped = true; cancelAnimationFrame(raf); } }, cleanup: function () { reveal(); end(); } };
+    // First show the picture exactly as it was, so nothing jumps. The dots are made on the next frame, and only then does the clock start.
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(thumb, rf.x, rf.y, rf.w, rf.h);
+    raf = requestAnimationFrame(function () {
+      if (stopped) { return; }
+      generate(DOTS.adapt ? dotBudget() : DOTS.count);
+      dsS = DOTS.size * Math.sqrt(rf.w * rf.h / N);
+      tS = wobble(dotShrink(thumb, tw, th));
+      Th = dotThreshold(tS);
+      dotsS = layer(rf.w, rf.h);
+      scatter(dotsS, tS, rf.w, rf.h);
+      prepDest();
+      t0 = performance.now();
+      raf = requestAnimationFrame(frame);
+    });
+  }
+
+  function enterFloor(id, animate) {
+    var src = document.getElementById(id);
+    var thumb = src && src.querySelector('img, .ph, .excerpt');
+    goTo(id, false);                     // the floor is laid out on the right work, though still invisible
+    var dst = tiles[id].querySelector('.imgs > :first-child');
+    if (!animate || !flyable(thumb) || !dst) { setView('floor'); return; }
+    if (dst.tagName === 'IMG') { dst.loading = 'eager'; }
+    var from = thumb.getBoundingClientRect();
+    if (!from.width) { setView('floor'); return; }
+    function reveal() {
+      floorEl.classList.remove('entering');
+      floorEl.classList.add('reveal');
+      setTimeout(function () { floorEl.classList.remove('reveal'); }, 900);
+    }
+    // Two real pictures: dissolve one into the other in pixels. Anything else: fly the picture across instead.
+    if (thumb.tagName === 'IMG' && dst.tagName === 'IMG' && thumb.complete && thumb.naturalWidth) {
+      src.classList.add('lifted');
+      floorEl.classList.add('entering');
+      setView('floor');
+      pixelEnter(thumb, dst, from, reveal, function () { src.classList.remove('lifted'); });
+      return;
+    }
+    var to = dst.getBoundingClientRect();
+    var h = to.height > 4 ? to.height : to.width * from.height / from.width;
+    var ghost = makeGhost(thumb, from);
+    src.classList.add('lifted');
+    floorEl.classList.add('entering');
+    setView('floor');
+    fly(ghost, from, { left: to.left, top: to.top, width: to.width, height: h }, function () {
+      ghost.remove();
+      src.classList.remove('lifted');
+      reveal();
+    });
+  }
+
+  function centerInPane(el) {
+    var p = visualPane.getBoundingClientRect(), r = el.getBoundingClientRect();
+    visualPane.scrollTop += (r.top + r.height / 2) - (p.top + p.height / 2);
+  }
+  // Going back to the map is a plain cross-fade: the work page fades out, the map fades in with this work's place in the
+  // mosaic already in view, and a moment later the work gets its colour block.
+  function leaveFloor() {
+    var el = currentId && document.getElementById(currentId);
+    if (el) {
+      var p = visualPane.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (r.top < p.top || r.bottom > p.bottom) { centerInPane(el); }
+    }
+    setView('visual');
+    setTimeout(function () { markHere(false); }, 300);
+  }
+
+  function markHere(scroll) {
+    openable.forEach(function (el) { el.classList.toggle('here', el.id === currentId); });
+    var h = currentId && document.getElementById(currentId);
+    if (h && scroll) {
+      var p = visualPane.getBoundingClientRect(), r = h.getBoundingClientRect();
+      if (r.top < p.top || r.bottom > p.bottom) { centerInPane(h); }
+    }
+  }
+
+  document.getElementById('shuffle').addEventListener('click', function () {
+    if (floorActive()) { return; }
+    endTransition();
+    shuffleOrder();
+    buildMosaic();
+    placeTiles();
+    visualPane.scrollTop = 0;
+    if (grid.animate && !prefersReduced()) { grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }); }
+  });
+
+  // On a phone, say once that the experience is made for desktop
+  var noteDone = false;
+  function desktopNote() {
+    if (!mobile || noteDone) { return; }
+    noteDone = true;
+    var seen = false;
+    try { seen = localStorage.getItem('desktopNoteSeen') === '1'; } catch (err) { /* storage can be blocked */ }
+    if (seen) { return; }
+    var n = document.getElementById('note');
+    n.hidden = false;
+    try { localStorage.setItem('desktopNoteSeen', '1'); } catch (err) { /* fine */ }
+    function close() { n.hidden = true; }
+    document.getElementById('noteClose').addEventListener('click', close);
+    setTimeout(close, 9000);
+  }
+  desktopNote();
+
+  // Rebuild the mosaic and the floor when the screen changes (a narrowed window, a phone turned sideways, dev tools)
+  var resizeTimer = null;
+  function relayout() {
+    var before = mobile + '|' + cols;
+    measure();
+    if (mobile + '|' + cols === before) { return; }
+    endTransition();
+    buildMosaic();
+    plane.style.setProperty('--cols', fCols);
+    plane.style.setProperty('--rows', fRows);
+    placeTiles();
+    if (currentId) { goTo(currentId, false); }
+    desktopNote();
+  }
+  window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 150); });
+
+  // 4. Views, driven by the link after the #
+  var firstRoute = true;
+  function route() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = pos[id] ? id : (id === 'information' ? (currentId || (openable[0] && openable[0].id)) : null);
+    var animate = !firstRoute && !prefersReduced();
+    firstRoute = false;
+    clearDwell();
+    endTransition();
+    var was = floorActive();
+    if (target) {
+      armed = false;
+      if (was) { setView('floor'); goTo(target, animate); }
+      else { enterFloor(target, animate); }
+    } else if (was) { leaveFloor(); }
+    else { setView('visual'); markHere(true); }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>
