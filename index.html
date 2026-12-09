@@ -115,19 +115,19 @@
   /* Edge labels: they name the neighbouring work. Rest the cursor at an edge and the floor slides there. */
   /* Side labels have no box. White text with a "difference" blend turns dark over light areas and light over dark ones,
      so it stays readable wherever it lies on the pictures. */
-  .cue { position:absolute; z-index:3; padding:.45rem .6rem; background:none; color:#fff; mix-blend-mode:difference;
+  .cue { position:absolute; z-index:3; padding:.45rem .25rem; background:none; color:#fff; mix-blend-mode:difference;
          font-family:var(--sans); font-size:.9rem; line-height:1.25; white-space:normal; opacity:.9; }
   .cue[hidden] { display:none; }
   .cue:hover, .cue.charging { opacity:1; }
   .cue::after { content:""; position:absolute; background:#fff; transition:transform .45s linear; }
   .cue.l, .cue.r { writing-mode:vertical-rl; height:max-content; max-height:80%; top:50%; }
-  .cue.l { left:.25rem; transform:translateY(-50%) rotate(180deg); }
-  .cue.r { right:.25rem; transform:translateY(-50%); }
+  .cue.l { left:.20rem; transform:translateY(-50%) rotate(180deg); }
+  .cue.r { right:.20rem; transform:translateY(-50%); }
   .cue.l::after, .cue.r::after { top:0; bottom:0; width:1px; left:0; transform:scaleY(0); transform-origin:top; }
   .cue.charging.l::after, .cue.charging.r::after { transform:scaleY(1); }
   .cue.t, .cue.b { left:50%; transform:translateX(-50%); width:max-content; max-width:min(36rem,70%); text-align:center; }
-  .cue.t { top:.25rem; } .cue.b { bottom:.25rem; }
-  .cue.t::after, .cue.b::after { left:0; right:0; height:2px; bottom:0; transform:scaleX(0); transform-origin:left; }
+  .cue.t { top: 0.2em;rem; } .cue.b { bottom:.20rem; }
+  .cue.t::after, .cue.b::after { left:0; right:0; height:1px; bottom:0; transform:scaleX(0); transform-origin:left; }
   .cue.charging.t::after, .cue.charging.b::after { transform:scaleX(1); }
 
   @media (max-width:900px) {
