@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tong Sixuan</title>
 <meta name="description" content="Selected works by graphic designer Tong Sixuan">
+<!-- Favicon, the small icon in the browser tab. Put these files in the images folder (sizes are in the guide).
+     A file that is missing is simply skipped, so it is safe to leave a line in before the file exists. -->
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <style>
   :root { --bg:#ffffff; --fg:#000000; --mute:#757575; --block:#ececec; --overlay:#2b44ff; --overlay-opacity:.72;
           --sans:"Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -103,6 +108,20 @@
   .tile .text p { margin:0 0 1em; max-width:36rem; white-space:pre-line; }
   .tile .lab { display:block; font-size:.85rem; font-style:italic; color:var(--mute); }
   .tile .links a { display:block; margin-top:.4rem; }
+  .tile .stock { margin:0 0 1.1em; max-width:36rem; }
+  .tile .stock summary { list-style:none; cursor:pointer; display:block; width:max-content; }
+  .tile .stock summary::-webkit-details-marker { display:none; }
+  .tile .stock summary:focus-visible { outline:2px solid var(--fg); outline-offset:3px; }
+  .tile .stock .tog { display:block; color:var(--mute); }
+  .tile .stock .tog::after { content:"+"; }
+  .tile .stock[open] .tog::after { content:"\2013"; }
+  .tile .stock table { margin-top:.6rem; }
+  .tile .stock table { width:100%; border-collapse:collapse; }
+  .tile .stock td { text-align:left; vertical-align:top; padding:.3rem 1rem .3rem 0; border-top:1px solid var(--block); }
+  .tile .stock td:first-child { width:6.5rem; color:var(--mute); }
+  .tile .stock tr.cont td { border-top-color:transparent; }
+  .tile .stock tr:first-child td { border-top-color:var(--fg); }
+  .tile .stock a { text-decoration:underline; text-underline-offset:3px; }
 
   /* Arriving from the map: the picture flies in, then the rest of the page settles in around it */
   #floor.entering .tile .info, #floor.entering .tile .imgs > :not(:first-child) { opacity:0; }
@@ -126,7 +145,7 @@
   .cue.l::after, .cue.r::after { top:0; bottom:0; width:1px; left:0; transform:scaleY(0); transform-origin:top; }
   .cue.charging.l::after, .cue.charging.r::after { transform:scaleY(1); }
   .cue.t, .cue.b { left:50%; transform:translateX(-50%); width:max-content; max-width:min(36rem,70%); text-align:center; }
-  .cue.t { top: 0.2em;rem; } .cue.b { bottom:.20rem; }
+  .cue.t { top:.2rem; } .cue.b { bottom:.2rem; }
   .cue.t::after, .cue.b::after { left:0; right:0; height:1px; bottom:0; transform:scaleX(0); transform-origin:left; }
   .cue.charging.t::after, .cue.charging.b::after { transform:scaleX(1); }
   
@@ -248,6 +267,9 @@
                                       It takes the place of one picture in the stack. Keep a normal <img> first.
     Inside a paragraph you can use <br> for a line break (<br><br> for a blank line) and <i>italics</i>.
     <a href="...">Words</a>           a link, for example to where it was published or lives online
+    <table data-label="Stockists">    a two-column table: the first cell of a row is a place, the second the names, with links where there
+                                      are any. Leave the first cell empty to add another name under the same place.
+                                      It starts closed, like the bio: a click on its label opens it.
 -->
 
 <main id="grid">
@@ -336,6 +358,22 @@ With stamp prints made with disassembled damaged copies.
 14 × 10.5 cm<br>
 352 p<br>
 Offset Printing, Swiss binding with sewn-glued book block, Foil stamp on cover and coated spine in 1 color</p>
+<table class="stockists" data-label="Stockists">
+  <tr><td>New York</td><td><a href="https://3ssstudios.com/products/at-last-the-robot-flies">Bungee Space</a></td></tr>
+  <tr><td></td><td>Printed Matter</td></tr>
+  <tr><td>Miami</td><td>Dale Zine Shop</td></tr>
+  <tr><td>Philadelphia</td><td>Ulises Books</td></tr>
+  <tr><td>Los Angeles</td><td>Other Books</td></tr>
+  <tr><td>Tucson</td><td>The Mountain</td></tr>
+  <tr><td>Rome</td><td>rhizome rm</td></tr>
+  <tr><td>Maastricht</td><td>Limestone Bookshop</td></tr>
+  <tr><td>Yokohama</td><td>New Cover Books</td></tr>      
+  <tr><td>Seoul</td><td>The Book Society</td></tr>
+  <tr><td></td><td>Separate Spaces</td></tr>
+  <tr><td></td><td>Bird Call</td></tr>
+  <tr><td>Taipei</td><td>Phyllshin Books</td></tr>
+  <tr><td>Hangzhou</td><td>Stasis Space</td></tr>
+</table>
 <img src="images/at-last-the-robot-flies-01.jpg" alt="At Last, The Robot Flies, Side View" loading="lazy">
 <img src="images/at-last-the-robot-flies-02.jpg" alt="At Last, The Robot Flies, Spread 1" loading="lazy">
 <img src="images/at-last-the-robot-flies-03.jpg" alt="At Last, The Robot Flies, Spread 2" loading="lazy">
@@ -348,7 +386,8 @@ Offset Printing, Swiss binding with sewn-glued book block, Foil stamp on cover a
 <img src="images/at-last-the-robot-flies-10.jpg" alt="At Last, The Robot Flies, Open Side View with Spreads" loading="lazy">
 <img src="images/at-last-the-robot-flies-11.jpg" alt="At Last, The Robot Flies, Open Side View with Spreads" loading="lazy">
 <img src="images/at-last-the-robot-flies-12.jpg" alt="At Last, The Robot Flies, Stamp Prints" loading="lazy">
-<a href="https://3ssstudios.com/products/at-last-the-robot-flies">Available for Purchase</a>
+
+
 </div>
 </article>
 
@@ -577,6 +616,15 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     var p = e.target.closest('.project');
     if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWork(p); }
   });
+
+  // Start loading a work's first picture as soon as its thumbnail is pointed at or touched, so it is ready when the work opens
+  function prefetchFirst(id) {
+    var t = tiles[id], im = t && t.querySelector('.imgs > img');
+    if (im && im.loading !== 'eager') { im.loading = 'eager'; }
+  }
+  visualPane.addEventListener('pointerover', function (e) { var p = e.target.closest('.project'); if (p) { prefetchFirst(p.id); } });
+  visualPane.addEventListener('focusin', function (e) { var p = e.target.closest('.project'); if (p) { prefetchFirst(p.id); } });
+  visualPane.addEventListener('touchstart', function (e) { var p = e.target.closest('.project'); if (p) { prefetchFirst(p.id); } }, { passive: true });
 
   // 2. The floor: every work is one full-screen tile, in the same place as in the mosaic
   var floorEl = document.getElementById('floor');
@@ -814,6 +862,27 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
         p.insertAdjacentHTML('beforeend', html);
         Array.prototype.forEach.call(p.querySelectorAll('a'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
         text.appendChild(p);
+      } else if (n.tagName === 'TABLE') {
+        // A table of stockists or similar: first column a place, second column the names, with links where there are any
+        var box = document.createElement('details');             // closed to begin with, like the bio: a click on the label opens it
+        box.className = 'stock';
+        var sum = document.createElement('summary');
+        var tl = document.createElement('span');
+        tl.className = 'lab';
+        tl.textContent = n.dataset.label || 'Details';
+        var tg = document.createElement('span');
+        tg.className = 'tog';
+        sum.appendChild(tl); sum.appendChild(tg);
+        box.appendChild(sum);
+        var tcopy = n.cloneNode(true);
+        tcopy.removeAttribute('data-label');
+        Array.prototype.forEach.call(tcopy.querySelectorAll('tr'), function (row) {
+          var first = row.firstElementChild;
+          if (first && !first.textContent.trim()) { row.classList.add('cont'); }   // a row with no place belongs to the one above
+        });
+        Array.prototype.forEach.call(tcopy.querySelectorAll('a'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+        box.appendChild(tcopy);
+        text.appendChild(box);
       } else if (n.classList && n.classList.contains('gallery')) {
         imgs.appendChild(buildGallery(n));
       } else if (n.tagName === 'IMG') {
@@ -991,8 +1060,9 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
   //   count: how many dots at most. More dots means finer dots (14000 to 24000 is a sensible range). With adapt on, a slower
   //          computer is given fewer dots automatically so the motion stays smooth; set adapt to false to always use count.
   //   size:  how big each dot is, as a share of the space it has. Smaller means finer, sparser dots.
+  //   min:   the smallest a dot may be, in pixels. Below about 1.5 the dots vanish and the effect looks like a blank page.
   //   out, travel, back, fade: how long each stage lasts, in milliseconds.
-  var DOTS = { count: 14000, adapt: true, size: 0.2, out: 200, travel: 200, back: 240, fade: 200 };
+  var DOTS = { count: 14000, adapt: true, size: 0.45, min: 2, out: 200, travel: 200, back: 240, fade: 200 };
   var DOT_SLOPE = 6, DOT_MIN = -0.3;
 
   function dotShrink(img, cols, rows) {                           // a small copy of a picture, one texel per dot
@@ -1104,7 +1174,7 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
       var x = layerX.x, ds = DOTS.size * Math.sqrt(w * h / N);
       x.imageSmoothingEnabled = false;
       for (var k = 0; k < N; k++) {
-        var s = ds * SZ[k];
+        var s = Math.max(DOTS.min, ds * SZ[k]);
         dotDraw(x, tiny, TX[k], TY[k], U[k] * w, V[k] * h, s);
       }
     }
@@ -1130,8 +1200,14 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
         var p = dotEase(dotClamp((f - DL[k]) / 0.5)), arc = Math.sin(Math.PI * p);
         var x = dotLerp(rf.x + U[k] * rf.w, to.x + U[k] * to.w, p) + arc * AX[k];
         var y = dotLerp(rf.y + V[k] * rf.h, to.y + V[k] * to.h, p) + arc * AY[k];
-        var s = dotLerp(dsS, dsD, p) * SZ[k];
+        var s = Math.max(DOTS.min, dotLerp(dsS, dsD, p) * SZ[k]);
         dotDraw(ctx, p < 0.5 ? tS : tD, TX[k], TY[k], x, y, s);
+      }
+      if (f > 0.5) {                                              // the new picture begins to show through, so the screen is never empty
+        ctx.imageSmoothingEnabled = true;
+        ctx.globalAlpha = dotEase((f - 0.5) / 0.5) * 0.45;
+        ctx.drawImage(dst, to.x, to.y, to.w, to.h);
+        ctx.globalAlpha = 1;
       }
     }
 
@@ -1152,7 +1228,7 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
       var t = Math.max(0, now - t0 - stall);                      // the first frame can be stamped a hair before the start
       if (t >= DOTS.out && !prepDest()) {                         // wait for the second picture, but not for ever
         if (!holdSince) { holdSince = now; }
-        if (now - holdSince > 1500) { finish(); return; }
+        if (now - holdSince > 350) { finish(); return; }
         raf = requestAnimationFrame(frame);
         return;
       }
@@ -1171,7 +1247,7 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
       } else if (t < DOTS.out + DOTS.travel + DOTS.back) {        // 3. they settle into the picture and the dark dots return
         f = (t - DOTS.out - DOTS.travel) / DOTS.back;
         ctx.imageSmoothingEnabled = true;
-        ctx.globalAlpha = dotEase(dotClamp((f - 0.15) / 0.7)); ctx.drawImage(dst, to.x, to.y, to.w, to.h);
+        ctx.globalAlpha = 0.45 + 0.55 * dotEase(dotClamp(f / 0.8)); ctx.drawImage(dst, to.x, to.y, to.w, to.h);
         ctx.globalAlpha = 1 - dotEase(dotClamp((f - 0.7) / 0.3)); ctx.drawImage(dotsD.c, to.x, to.y, to.w, to.h);
         ctx.globalAlpha = 1;
         setT(dotLerp(Th, DOT_MIN, dotEase(dotClamp(f / 0.8))));
@@ -1265,6 +1341,23 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     placeTiles();
     visualPane.scrollTop = 0;
     if (grid.animate && !prefersReduced()) { grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }); }
+  });
+
+  // Load each work's first picture ahead of time, so the dissolve never has to wait for it. A work's picture is fetched
+  // when its thumbnail is pointed at or touched, and the rest are fetched quietly a little after the page has loaded.
+  function warmTile(id) {
+    var t = tiles[id], im = t && t.querySelector('.imgs > img');
+    if (!im || im.dataset.warm) { return; }
+    im.dataset.warm = '1';
+    im.loading = 'eager';
+    if (im.decode) { im.decode().catch(function () { /* fine */ }); }
+  }
+  visualPane.addEventListener('pointerover', function (e) { var p = e.target.closest('.project'); if (p) { warmTile(p.id); } });
+  visualPane.addEventListener('focusin', function (e) { var p = e.target.closest('.project'); if (p) { warmTile(p.id); } });
+  visualPane.addEventListener('pointerdown', function (e) { var p = e.target.closest('.project'); if (p) { warmTile(p.id); } });
+  window.addEventListener('load', function () {
+    if (mobile || (navigator.connection && navigator.connection.saveData)) { return; }
+    original.forEach(function (el, i) { setTimeout(function () { warmTile(el.id); }, 900 + i * 300); });
   });
 
   // On a phone, say once that the experience is made for desktop
