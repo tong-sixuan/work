@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <title>Tong Sixuan</title>
 <meta name="description" content="Selected works by graphic designer Tong Sixuan">
 <!-- Favicon, the small icon in the browser tab. Put these files in the images folder (sizes are in the guide).
@@ -11,13 +13,14 @@
 <link rel="icon" href="images/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <style>
-  :root { --bg:#ffffff; --fg:#000000; --mute:#757575; --block:#ececec; --overlay:#2b44ff; --overlay-opacity:.72;
+  :root { color-scheme:light; --bg:#ffffff; --fg:#000000; --mute:#757575; --block:#ececec; --overlay:#2b44ff; --overlay-opacity:.72;
           --sans:"Helvetica Neue", Helvetica, Arial, sans-serif; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#000000; --fg:#f4f4f4; --mute:#8a8a8a; --block:#1c1c1c; }
-  }
+  /* The site stays white regardless of the visitor's light/dark device setting. Set --fg for a page-specific text colour if needed. */
+  body { --mute:color-mix(in srgb, var(--fg) 55%, var(--bg)); --block:color-mix(in srgb, var(--fg) 8%, var(--bg));
+         transition:background-color .45s ease, color .45s ease; }
+  body.loading #visualPane { opacity:0; }
   * { box-sizing: border-box; }
-  html { font-size: 15px; height:100%; }
+  html { font-size:15px; height:100%; background:#ffffff; color-scheme:light; }
   body { margin:0; height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;
          background:var(--bg); color:var(--fg); line-height:1.3;
          font-family:"Times New Roman", Times, "Liberation Serif", serif; }
@@ -88,10 +91,10 @@
   #floor { position:absolute; inset:0; overflow:hidden; background:var(--bg);
            opacity:0; visibility:hidden; pointer-events:none; transition:opacity .4s ease, visibility 0s linear .4s; }
   .view-floor #floor { opacity:1; visibility:visible; pointer-events:auto; transition:opacity .4s ease, visibility 0s; }
-  #plane { position:absolute; top:0; left:0; width:calc(var(--cols) * 100%); height:calc(var(--rows) * 100%);
-           display:grid; grid-template-columns:repeat(var(--cols),1fr); grid-template-rows:repeat(var(--rows),1fr);
-           transform:translate(calc(var(--x) * -100% / var(--cols)), calc(var(--y) * -100% / var(--rows)));
-           transition:transform .65s cubic-bezier(.7,0,.2,1); }
+  /* Width, height, grid tracks and position are set in JavaScript. Avoid calc() multiplication here:
+     it is still inconsistent in some WebKit versions. */
+  #plane { position:absolute; top:0; left:0; display:grid; transform:translate3d(0,0,0);
+           transform-origin:top left; transition:transform .65s cubic-bezier(.7,0,.2,1); will-change:transform; }
   #plane.jump { transition:none; }
 
   .tile { min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:2.5rem 3rem 3.5rem; }
@@ -208,22 +211,60 @@
   #lbbar { position:absolute; left:0; right:0; bottom:0; height:3.25rem; display:flex; align-items:center; justify-content:center;
            gap:1.4rem; font-family:var(--sans); font-size:.9rem; color:var(--mute); background:var(--bg); }
   #lbcount { min-width:3.5rem; text-align:center; }
+
+  /* A work can be a scene: its page is a mosaic of pictures, each linking to an address of its own (see Editorial) */
+  .tile.scene { overflow-y:auto; padding-bottom:3.5rem; }
+  .tile .sc-head { max-width:36rem; margin-bottom:3rem; }
+  .tile .sc-load-error { color:#b00020; font-family:var(--sans); }
+  /* The index gets generous blank space above and below. These areas keep the first and last rows
+     away from the top/bottom project-navigation hover zones when the list is reached or scrolled. */
+  .tile .sc-index-wrap {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: max(12rem, 15vh);
+}
+  /* The index under a scene: date and title, in the proportion 1 to 5, on every screen */
+  .tile .sc-index { width:100%; table-layout:fixed; border-collapse:collapse; margin-top:0; }
+  .tile .sc-index col:first-child { width:16.6667%; }
+  .tile .sc-index th { text-align:left; font-weight:400; font-size:.85rem; color:var(--mute); padding:0 1rem .45rem 0; }
+  .tile .sc-index td { text-align:left; vertical-align:top; padding:.5rem 1rem .5rem 0; border-top:1px solid var(--block); }
+  .tile .sc-index td.d { color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* All index titles start black. Only the row matching a tapped image receives its palette colour. */
+  .tile .sc-index td.t .entry-title { color:#000000; font-family:var(--sans); }
+  .tile .sc-index td.t .entry-title.is-selected { color:var(--ov, #000000); }
+  .tile .sc-index td.t a:hover { text-decoration:underline; text-underline-offset:3px; }
+  .tile .sc-index td.t .entry-extra-links { font-family:var(--sans); }
+  .tile .sc-grid .piece { display:block; text-align:left; appearance:none; -webkit-appearance:none; border-radius:0; }
+  .tile .sc-grid .piece > img { display:block; width:100%; height:auto; }
+  /* Titles revealed over the images stay black; the matching index titles below carry the palette colour. */
+  .tile .sc-grid .piece .cap { color:#000000; pointer-events:none; cursor:default; }
+  .tile .sc-grid .piece.show-title > img,
+  .tile .sc-grid .piece:focus-visible > img,
+  .tile .sc-grid .piece:focus-within > img { opacity:0; }
+  .tile .sc-grid .piece.show-title .cap,
+  .tile .sc-grid .piece:focus-visible .cap,
+  .tile .sc-grid .piece:focus-within .cap { opacity:1; }
+  /* After an image is selected, dismiss its hover caption while the pointer remains over it. */
+  .tile .sc-grid .piece.caption-dismissed > img { opacity:1 !important; }
+  .tile .sc-grid .piece.caption-dismissed .cap { opacity:0 !important; }
+  .tile .sc-grid .piece:focus-visible { outline:1px solid var(--fg); outline-offset:4px; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="hleft">
-  <details id="intro">
+    <details id="intro">
     <summary>
       <h1>Tong Sixuan</h1><span class="tog"></span>
     </summary>
     <div class="about">
-  <p class="role">Graphic designer</p>
+      <p class="role">Graphic designer</p>
       <p>Tong designs, edits, and writes with a primary interest in image. She collaborates closely with artists, curators, editors, and organizations to produce projects of different nature with a leading concept. Tong holds an MFA in Communications Design from Pratt Institute. </p>
-      <br><p>tongsixuan[at]protonmail.com
+      <p>tongsixuan[at]protonmail.com
         <br><a href="https://www.instagram.com/fleurbleueeeee/">Instagram</a></p>
- <p>Last updated in December, 2026. </p>
+ <br>
+        <p>Last updated in December, 2026. </p>
     </div>
   </details>
   <nav><a href="#selected-works" data-view="visual" aria-current="true">Selected Works</a>, <a href="#information" data-view="information" aria-current="false">Information</a></nav>
@@ -266,6 +307,12 @@
                                       paused, and opens large for zooming. data-caption (optional) sits under it.
                                       It takes the place of one picture in the stack. Keep a normal <img> first.
     Inside a paragraph you can use <br> for a line break (<br><br> for a blank line) and <i>italics</i>.
+    <div class="scene">               a SCENE: the work page starts with a mosaic of image entries, followed by an index table.
+                                      <a class="piece" href="https://..." data-title="..." data-year="..."><img ...></a>
+                                      Hovering an image shows its title; activating the title jumps to its table row.
+                                      Add a table-only entry (no image) with:
+                                      <a class="entry" href="https://..." data-title="..." data-year="..."></a>
+                                      The title in the table links to the external address. See the Editorial block.
     <a href="...">Words</a>           a link, for example to where it was published or lives online
     <table data-label="Stockists">    a two-column table: the first cell of a row is a place, the second the names, with links where there
                                       are any. Leave the first cell empty to add another name under the same place.
@@ -283,6 +330,19 @@ Through comparisons with other architectural practices, it investigates how imag
 Written in Chinese, the essay was published by Tangent Essays, an online and print platform featuring writing on architecture.</p>
 <img src="images/whos-out-there-01.jpg" alt="Who's Out There? Screenshot" loading="lazy">
       <a href="https://tangentessays.com/whos-out-there/">Read it online</a>
+    </div>
+  </article>
+
+  <article class="project" id="contemplating-water-and-its-image" tabindex="0" data-title="Contemplating Water and Its Image" data-year="2023/5" data-type="Writing" data-format="Essay">
+    <img src="images/contemplating-water-and-its-image-cover.jpg" alt="Contemplating Water and Its Image Cover" loading="lazy">
+    <div class="details">
+      <p data-label="About">This bilingual essay explores the power dynamics in relation to the image-making in cartography and water-centered infrastructures. Through an imagined body of water, it traces a brief history of human attempts to gain—and eventually relinquish—control over water.
+
+Invited by Jiahui Feng, this text is part of 水形物语 <i>Shape of Water: A Study on Water Bodies, Maps, and Images in Beijing,</i> a publication that accompanies her exhibition 遁入水之形 <i>Into The Shape of Water</i>, providing a profound documentation and exploration of the creative process and thoughts in Beijing during her residency at 梦办Oneiro Space. This publication was supported by Amsterdams Fonds voor de Kunst.
+
+Design & editorial: Jiahui Feng</p>
+<img src="images/contemplating-water-and-its-image-01.jpg" alt="Contemplating Water and Its Image Page One" loading="lazy">
+<img src="images/contemplating-water-and-its-image-02.jpg" alt="Contemplating Water and Its Image Page Two" loading="lazy">
     </div>
   </article>
 
@@ -479,6 +539,25 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
 </div>
 </article>
 
+
+  <!--
+    EDITORIAL: all entries are loaded from editorial.json, which sits beside index.html.
+    To add or edit a project, update its date, title, image path and links in that JSON file.
+    Put available images in the images folder using the filenames listed in editorial.json.
+    If an image file is not ready yet, leave its expected path in the JSON: the image tile will be omitted until the file exists,
+    while the entry remains in the table. Set image to null for entries that should never have an image.
+    Image titles appear in black on hover. Clicking an image scrolls to its table row and colors only that title.
+    Table titles with one link open directly; records with multiple links show their individual link labels.
+  -->
+  <article class="project" id="bungee-editorial" tabindex="0" data-title="[Image + Writing] with Bungee Space" data-year="2021–" data-type="Editorial, Design">
+    <img src="images/editorial-cover.jpg" alt="Editorial, cover" loading="lazy">
+    <div class="details">
+      <p data-label="About">
+        Since 2021, Tong has been producing curated selections drawn from Bungee Space's inventory and archive. The outcomes take the form of short writings and images, developed into newsletters and Instagram posts. They reflect evolving research interests shaped by readings and inquiries at the time, and are often developed within a matter of days. Shown here an incomplete inventory.</p>
+      <div class="scene" data-source="editorial.json"></div>
+    </div>
+  </article>
+
 </main>
 
 </div>
@@ -510,6 +589,25 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
 </svg>
 
 <script>
+  // Load the editorial archive before building the page.
+  // Keep editorial.json in the same folder as index.html.
+  (async function () {
+    var editorialData = [];
+    var editorialLoadError = false;
+    try {
+      var editorialResponse = await fetch('./editorial.json', { cache: 'no-cache' });
+      if (!editorialResponse.ok) {
+        throw new Error('HTTP ' + editorialResponse.status + ' while loading editorial.json');
+      }
+      editorialData = await editorialResponse.json();
+      if (!Array.isArray(editorialData)) {
+        throw new Error('editorial.json must contain a JSON array.');
+      }
+    } catch (error) {
+      editorialLoadError = true;
+      console.error('Could not load editorial.json:', error);
+    }
+
   // Shows a grey box with the image's description if a picture is missing
   function placeholder(img) {
     var box = document.createElement('div');
@@ -544,18 +642,24 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     '#008000', '#808000', '#ff8000', '#008080', '#808080', '#ff8080', '#0080ff', '#8080ff', '#ff80ff',   // second row
     '#00ff00', '#80ff00', '#ffff00', '#00ff80', '#80ff80', '#ffff80', '#00ffff', '#80ffff'              // third row
   ];
-  (function colourSeries() {
+  function dealOverlayColours(items) {
     var deck = [];
-    original.forEach(function (el) {
+    Array.prototype.forEach.call(items, function (el) {
       if (!deck.length) {
         deck = OVERLAY_COLOURS.slice();
         for (var i = deck.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t;
         }
       }
-      el.style.setProperty('--ov', deck.pop());
+      var colour = deck.pop();
+      if (el && el.style && typeof el.style.setProperty === 'function') {
+        el.style.setProperty('--ov', colour);
+      } else if (el) {
+        el.color = colour;
+      }
     });
-  })();
+  }
+  dealOverlayColours(original);
 
   // 1. One order for everything, shuffled. The mosaic and the floor share it, so they always line up.
   var openable = original.slice();
@@ -587,21 +691,58 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
       var tmp = openable[i]; openable[i] = openable[j]; openable[j] = tmp;
     }
   }
+  // A picture between 4:3 and 16:9 takes the width of two columns instead of one. This is worked out from the picture
+  // itself, so it needs the picture to have loaded; the layout is made again if that changes which ones are wide.
+  function spanOf(el) {
+    var im = el.querySelector('img');
+    if (!im || !im.naturalWidth || !im.naturalHeight) { return 1; }
+    var ratio = im.naturalWidth / im.naturalHeight;
+    return (ratio >= 1.31 && ratio <= 1.8) ? 2 : 1;
+  }
+  function spanSig(list) { return list.map(spanOf).join(''); }
+  function packRows(list, colsN) {                                // rows of works; a wide one uses two of the row's column slots
+    if (mobile || colsN < 2) { return list.map(function (el) { return [el]; }); }
+    var rows = [], row = [], used = 0;
+    list.forEach(function (el) {
+      var sp = Math.min(colsN, spanOf(el));
+      if (used + sp > colsN) { rows.push(row); row = []; used = 0; }
+      row.push(el); used += sp;
+    });
+    if (row.length) { rows.push(row); }
+    return rows;
+  }
+  function rowWidths(row, r, colsN) {                             // how wide each work in a row is, in per cent of the page
+    var n = row.length, spans = row.map(function (el) { return colsN > 1 ? spanOf(el) : 1; }), wide = spans.indexOf(2) >= 0;
+    if (n === 1) {
+      if (spanOf(row[0]) === 2) { return [mobile ? 92 : (colsN >= 3 ? 64 : 82)]; }
+      var p1 = PATTERNS[1]; return [p1[r % p1.length][0]];
+    }
+    if (!wide) { var p = PATTERNS[n] || PATTERNS[3]; return p[r % p.length].slice(0, n); }
+    var j = [0, 3, -3][r % 3];                                    // one wide work beside one narrow one
+    return spans.map(function (sp) { return sp === 2 ? 60 + j : 28 - j / 2; });
+  }
+  var rowsPacked = [], mosaicSig = '';
   function buildMosaic() {
     var oldRows = Array.prototype.slice.call(grid.querySelectorAll('.mrow'));
-    var po = Math.floor(Math.random() * pattern.length), oo = Math.floor(Math.random() * OFFSETS.length);
-    for (var r = 0; r < rowsN; r++) {
+    rowsPacked = packRows(openable, cols);
+    var po = Math.floor(Math.random() * 3), oo = Math.floor(Math.random() * OFFSETS.length);
+    rowsPacked.forEach(function (items, r) {
       var row = document.createElement('div');
       row.className = 'mrow';
       row.style.marginLeft = OFFSETS[(r + oo) % OFFSETS.length] + '%';
-      var widths = pattern[(r + po) % pattern.length];
-      openable.slice(r * cols, (r + 1) * cols).forEach(function (el, k) {
+      var widths = rowWidths(items, r + po, cols);
+      items.forEach(function (el, k) {
         el.style.flexBasis = widths[k] + '%';
         row.appendChild(el);
       });
       grid.appendChild(row);
-    }
+    });
     oldRows.forEach(function (rw) { rw.remove(); });
+    mosaicSig = spanSig(openable);
+    // The floor follows the mosaic row by row, so it is as wide as the fullest row (on a phone the works sit side by side)
+    fCols = mobile ? Math.max(1, count) : Math.max.apply(null, rowsPacked.map(function (rw) { return rw.length; }));
+    fRows = mobile ? 1 : rowsPacked.length;
+    if (plane) { sizePlane(); }
   }
   shuffleOrder();
   buildMosaic();
@@ -629,14 +770,21 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
   // 2. The floor: every work is one full-screen tile, in the same place as in the mosaic
   var floorEl = document.getElementById('floor');
   var plane = document.getElementById('plane');
-  plane.style.setProperty('--cols', fCols);
-  plane.style.setProperty('--rows', fRows);
+  function sizePlane() {
+    if (!plane) { return; }
+    plane.style.width = (fCols * 100) + '%';
+    plane.style.height = (fRows * 100) + '%';
+    plane.style.gridTemplateColumns = 'repeat(' + fCols + ', minmax(0, 1fr))';
+    plane.style.gridTemplateRows = 'repeat(' + fRows + ', minmax(0, 1fr))';
+  }
+  sizePlane();
 
   var pos = {}, tiles = {}, cell = {};
   var currentId = null;
 
   // The scrolling parts of a work page: the two columns on a wide screen, the whole page on a narrow one
   function scrollers(tile) {
+    if (tile.classList.contains('scene')) { return [tile]; }
     if (window.matchMedia('(min-width: 901px)').matches) { return [tile.querySelector('.imgs'), tile.querySelector('.info')]; }
     return [tile];
   }
@@ -827,7 +975,249 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     return wrap;
   }
 
+  // ---- A scene: a work whose page is a mosaic of pieces, each linking to an address of its own ----
+  var sceneTiles = [];
+  function shuffleList(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+  }
+  function layoutScene(tile) {                                    // lay the pieces out in rows, as on Selected Works
+    var list = tile._pieces, g = tile._grid, n = list.length;
+    var maxC = window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? 2 : 3;
+    var ec = mobile ? 1 : Math.max(1, Math.min(maxC, Math.ceil(Math.sqrt(n))));
+    var rowsOf = packRows(list, ec);
+    var oldRows = Array.prototype.slice.call(g.querySelectorAll('.mrow'));
+    var po = Math.floor(Math.random() * 3), oo = Math.floor(Math.random() * OFFSETS.length);
+    rowsOf.forEach(function (items, r) {
+      var row = document.createElement('div');
+      row.className = 'mrow';
+      row.style.marginLeft = OFFSETS[(r + oo) % OFFSETS.length] + '%';
+      var widths = rowWidths(items, r + po, ec);
+      items.forEach(function (piece, k) {
+        piece.style.flexBasis = widths[k] + '%';
+        row.appendChild(piece);
+      });
+      g.appendChild(row);
+    });
+    oldRows.forEach(function (rw) { rw.remove(); });
+    tile._sig = spanSig(list);
+  }
+  function formatEditorialDate(isoDate) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+    if (!match) { return String(isoDate || ''); }
+    return Number(match[2]) + '/' + Number(match[3]) + '/' + match[1];
+  }
+
+  function buildSceneTile(el, sceneNode) {
+    var tile = document.createElement('div');
+    tile.className = 'tile scene';
+
+    var head = document.createElement('div');
+    head.className = 'sc-head';
+    var h2 = document.createElement('h2');
+    h2.textContent = el.dataset.title;
+    var meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = [el.dataset.year, el.dataset.type, el.dataset.credit].filter(Boolean).join(', ');
+    var text = document.createElement('div');
+    text.className = 'text';
+    head.appendChild(h2); head.appendChild(meta); head.appendChild(text);
+
+    Array.prototype.forEach.call(el.querySelector('.details').children, function (n) {
+      if (n.tagName !== 'P') { return; }
+      var p = document.createElement('p');
+      if (n.dataset.label) {
+        var l = document.createElement('span');
+        l.className = 'lab';
+        l.textContent = n.dataset.label;
+        p.appendChild(l);
+      }
+      p.insertAdjacentHTML('beforeend', n.innerHTML.trim().replace(/\n[ \t]*<br\s*\/?>[ \t]*\n/gi, '<br><br>').replace(/\s*<br\s*\/?>\s*/gi, '<br>'));
+      text.appendChild(p);
+    });
+
+    // Make one table record for every JSON item. An image is optional; its absence never removes the table row.
+    var entries = editorialData.map(function (item, i) {
+      var links = Array.isArray(item.links) ? item.links.filter(function (link) {
+        return link && typeof link.url === 'string' && /^https?:\/\//i.test(link.url);
+      }) : [];
+      return {
+        date: String(item.date || ''),
+        year: formatEditorialDate(item.date),
+        title: String(item.title || ''),
+        image: typeof item.image === 'string' && item.image.trim() ? item.image.trim() : '',
+        links: links,
+        color: '',
+        rowId: 'sc-' + el.id + '-entry-' + i
+      };
+    });
+
+    // Every record gets its own random colour from the same palette as Selected Works.
+    dealOverlayColours(entries);
+
+    var g = document.createElement('div');
+    g.className = 'sc-grid';
+
+    // Only records with an image path become mosaic items. Broken/missing image files are removed on error;
+    // their index rows remain available below.
+    var pieces = entries.filter(function (entry) {
+      return !!entry.image;
+    }).map(function (entry) {
+      var piece = document.createElement('button');
+      piece.type = 'button';
+      piece.className = 'project piece';
+      piece.style.setProperty('--ov', entry.color);
+      piece.setAttribute('aria-label', 'Show index entry for ' + entry.title);
+
+      var im = document.createElement('img');
+      im.loading = 'lazy';
+      im.alt = entry.title;
+      im.addEventListener('load', function () {
+        clearTimeout(tile._rt);
+        tile._rt = setTimeout(function () {
+          if (spanSig(tile._pieces) !== tile._sig) { layoutScene(tile); }
+        }, 150);
+      });
+      im.addEventListener('error', function () {
+        var at = tile._pieces.indexOf(piece);
+        if (at !== -1) {
+          tile._pieces.splice(at, 1);
+          piece.remove();
+          layoutScene(tile);
+        }
+      }, { once: true });
+      im.src = entry.image;
+      piece.appendChild(im);
+
+      var cap = document.createElement('span');
+      cap.className = 'cap';
+      cap.textContent = entry.title;
+      piece.appendChild(cap);
+
+      piece.addEventListener('click', function () {
+        // Dismiss the hover caption while the pointer remains over this image.
+        piece.classList.add('caption-dismissed');
+        piece.blur();
+
+        // Select only this record's title, then scroll directly to its table row.
+        var row = document.getElementById(entry.rowId);
+        if (!row) { return; }
+
+        var previous = tile.querySelector('.sc-index .entry-title.is-selected');
+        if (previous) { previous.classList.remove('is-selected'); }
+
+        var rowTitle = row.querySelector('.entry-title');
+        if (rowTitle) { rowTitle.classList.add('is-selected'); }
+
+        // Keep the selected row inside the index's safe vertical band, rather than pinning it
+        // against the top edge where the project-navigation hover zone lives.
+        var safeInset = Math.max(180, tile.clientHeight * 0.15);
+        var top = row.getBoundingClientRect().top - tile.getBoundingClientRect().top + tile.scrollTop - safeInset;
+        var targetTop = Math.max(0, top);
+        if (typeof tile.scrollTo === 'function') {
+          try {
+            tile.scrollTo({ top: targetTop, behavior: prefersReduced() ? 'auto' : 'smooth' });
+          } catch (err) {
+            tile.scrollTop = targetTop;
+          }
+        } else {
+          tile.scrollTop = targetTop;
+        }
+      });
+
+      piece.addEventListener('pointerleave', function () {
+        piece.classList.remove('caption-dismissed');
+      });
+      return piece;
+    });
+
+    shuffleList(pieces);
+    tile._pieces = pieces;
+    tile._grid = g;
+    tile.appendChild(head);
+    tile.appendChild(g);
+
+    // Sort all records newest first, including records with no image or no external link.
+    entries.sort(function (a, b) {
+      return b.date.localeCompare(a.date);
+    });
+
+    var table = document.createElement('table');
+    table.className = 'sc-index';
+    table.innerHTML = '<colgroup><col><col></colgroup><thead><tr><th>Date</th><th>Title</th></tr></thead>';
+
+    var tb = document.createElement('tbody');
+    entries.forEach(function (entry) {
+      var tr = document.createElement('tr');
+      tr.id = entry.rowId;
+
+      var d = document.createElement('td');
+      d.className = 'd';
+      d.textContent = entry.year;
+
+      var t = document.createElement('td');
+      t.className = 't';
+
+      var title;
+      if (entry.links.length === 1) {
+        title = document.createElement('a');
+        title.href = entry.links[0].url;
+        title.target = '_blank';
+        title.rel = 'noopener noreferrer';
+      } else {
+        title = document.createElement('span');
+      }
+      title.className = 'entry-title';
+      title.textContent = entry.title;
+      title.style.setProperty('--ov', entry.color);
+      t.appendChild(title);
+
+      // Preserve multiple destinations (for example, Part One and Part Two) without losing the main title.
+      if (entry.links.length > 1) {
+        var extra = document.createElement('span');
+        extra.className = 'entry-extra-links';
+        extra.appendChild(document.createTextNode(' ('));
+        entry.links.forEach(function (link, i) {
+          if (i) { extra.appendChild(document.createTextNode(', ')); }
+          var a = document.createElement('a');
+          a.href = link.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = link.label || ('Link ' + (i + 1));
+          extra.appendChild(a);
+        });
+        extra.appendChild(document.createTextNode(')'));
+        t.appendChild(extra);
+      }
+
+      tr.appendChild(d);
+      tr.appendChild(t);
+      tb.appendChild(tr);
+    });
+
+    table.appendChild(tb);
+    var indexWrap = document.createElement('div');
+    indexWrap.className = 'sc-index-wrap';
+    indexWrap.appendChild(table);
+    tile.appendChild(indexWrap);
+
+    if (editorialLoadError) {
+      var warning = document.createElement('p');
+      warning.className = 'sc-load-error';
+      warning.textContent = 'The editorial list could not be loaded. Make sure editorial.json is in the same folder as index.html.';
+      tile.appendChild(warning);
+    }
+
+    layoutScene(tile);
+    sceneTiles.push(tile);
+    return tile;
+  }
+
   function buildTile(el) {
+    var sceneNode = el.querySelector('.details > .scene');
+    if (sceneNode) { return buildSceneTile(el, sceneNode); }
     var tile = document.createElement('div');
     tile.className = 'tile';
     var wrap = document.createElement('div');
@@ -911,13 +1301,14 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
   // Put each tile where its thumbnail sits in the mosaic (run again after every shuffle)
   function placeTiles() {
     pos = {}; cell = {};
-    openable.forEach(function (el, i) {
-      var x = i % fCols, y = Math.floor(i / fCols);
+    function put(el, x, y) {
       pos[el.id] = { x: x, y: y };
       cell[x + ',' + y] = el;
       tiles[el.id].style.gridColumn = String(x + 1);
       tiles[el.id].style.gridRow = String(y + 1);
-    });
+    }
+    if (mobile) { openable.forEach(function (el, i) { put(el, i, 0); }); }
+    else { rowsPacked.forEach(function (items, y) { items.forEach(function (el, x) { put(el, x, y); }); }); }
   }
   placeTiles();
 
@@ -947,11 +1338,11 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     if (!p) { return; }
     currentId = id;
     if (!animate) { plane.classList.add('jump'); }
-    plane.style.setProperty('--x', p.x);
-    plane.style.setProperty('--y', p.y);
+    plane.style.transform = 'translate3d(' + (-p.x * 100 / fCols) + '%, ' + (-p.y * 100 / fRows) + '%, 0)';
     if (!animate) { void plane.offsetWidth; plane.classList.remove('jump'); }
     resetScroll(tiles[id]);
     updateCues();
+    if (floorActive()) { pageColors(id); }
   }
   var busy = false;
   function remember(id) {
@@ -980,8 +1371,26 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) { return null; }
     var tx = Math.max(56, r.width * 0.07), ty = Math.max(48, r.height * 0.1);
     var best = null, bestScore = 1;
-    [['l', (x - r.left) / tx], ['r', (r.right - x) / tx], ['t', (y - r.top) / ty], ['b', (r.bottom - y) / ty]]
-      .forEach(function (d) { if (d[1] < bestScore) { bestScore = d[1]; best = d[0]; } });
+
+    // While the pointer is anywhere over the Editorial index (including its top/bottom buffer),
+    // do not interpret proximity to the top or bottom edge as a request to change projects.
+    // Left/right navigation remains available as before.
+    var activeTile = currentId && tiles[currentId];
+    var indexWrap = activeTile && activeTile.classList.contains('scene')
+      ? activeTile.querySelector('.sc-index-wrap') : null;
+    var overEditorialIndex = false;
+    if (indexWrap) {
+      var ir = indexWrap.getBoundingClientRect();
+      overEditorialIndex = x >= ir.left && x <= ir.right && y >= ir.top && y <= ir.bottom;
+    }
+
+    var edges = [['l', (x - r.left) / tx], ['r', (r.right - x) / tx]];
+    if (!overEditorialIndex) {
+      edges.push(['t', (y - r.top) / ty], ['b', (r.bottom - y) / ty]);
+    }
+    edges.forEach(function (d) {
+      if (d[1] < bestScore) { bestScore = d[1]; best = d[0]; }
+    });
     return best;
   }
   function floorActive() { return document.body.classList.contains('view-floor'); }
@@ -1021,8 +1430,14 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
   //    mosaic to its place on the work page while the two views cross-fade, and the same in reverse.
   var tr = null;
   function prefersReduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function pageColors(id) {
+    var el = id && document.getElementById(id), st = document.body.style;
+    st.setProperty('--bg', '#ffffff');
+    st.setProperty('--fg', (el && el.dataset.fg) || '#000000');
+  }
   function setView(v) {
     document.body.classList.toggle('view-floor', v === 'floor');
+    pageColors(v === 'floor' ? currentId : null);
     var shown = v === 'floor' ? 'information' : 'visual';
     document.querySelectorAll('nav [data-view]').forEach(function (a) {
       a.setAttribute('aria-current', a.dataset.view === shown ? 'true' : 'false');
@@ -1346,19 +1761,26 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
   // Load each work's first picture ahead of time, so the dissolve never has to wait for it. A work's picture is fetched
   // when its thumbnail is pointed at or touched, and the rest are fetched quietly a little after the page has loaded.
   function warmTile(id) {
-    var t = tiles[id], im = t && t.querySelector('.imgs > img');
-    if (!im || im.dataset.warm) { return; }
-    im.dataset.warm = '1';
-    im.loading = 'eager';
-    if (im.decode) { im.decode().catch(function () { /* fine */ }); }
+    var t = tiles[id];
+    if (!t) { return; }
+    var list = t.classList.contains('scene') ? Array.prototype.slice.call(t.querySelectorAll('.sc-grid img')) : [t.querySelector('.imgs > img')];
+    list.forEach(function (im) {
+      if (!im || im.dataset.warm) { return; }
+      im.dataset.warm = '1';
+      im.loading = 'eager';
+      if (im.decode) { im.decode().catch(function () { /* fine */ }); }
+    });
   }
   visualPane.addEventListener('pointerover', function (e) { var p = e.target.closest('.project'); if (p) { warmTile(p.id); } });
   visualPane.addEventListener('focusin', function (e) { var p = e.target.closest('.project'); if (p) { warmTile(p.id); } });
   visualPane.addEventListener('pointerdown', function (e) { var p = e.target.closest('.project'); if (p) { warmTile(p.id); } });
-  window.addEventListener('load', function () {
+  function warmPortfolioTiles() {
     if (mobile || (navigator.connection && navigator.connection.saveData)) { return; }
     original.forEach(function (el, i) { setTimeout(function () { warmTile(el.id); }, 900 + i * 300); });
-  });
+  }
+  // The JSON fetch above is asynchronous, so the page's load event may already have fired by this point.
+  if (document.readyState === 'complete') { warmPortfolioTiles(); }
+  else { window.addEventListener('load', warmPortfolioTiles, { once: true }); }
 
   // On a phone, say once that the experience is made for desktop
   var noteDone = false;
@@ -1385,13 +1807,41 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
     if (mobile + '|' + cols === before) { return; }
     endTransition();
     buildMosaic();
-    plane.style.setProperty('--cols', fCols);
-    plane.style.setProperty('--rows', fRows);
+    sceneTiles.forEach(layoutScene);
+    sizePlane();
     placeTiles();
     if (currentId) { goTo(currentId, false); }
     desktopNote();
   }
   window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(relayout, 150); });
+
+  // Which pictures are wide is only known once they have loaded. The page waits (briefly) for its thumbnails, lays itself out
+  // with that knowledge and fades in. If a picture arrives later and changes the answer, the layout is made again.
+  var refreshTimer = null, readyDone = false;
+  function refreshMosaic() {
+    if (spanSig(openable) === mosaicSig) { return; }
+    buildMosaic();
+    placeTiles();
+    if (currentId && pos[currentId]) { goTo(currentId, false); }
+  }
+  function ready() {
+    if (readyDone) { return; }
+    readyDone = true;
+    refreshMosaic();
+    document.body.classList.remove('loading');
+  }
+  (function waitForThumbnails() {
+    var thumbs = Array.prototype.slice.call(grid.querySelectorAll('.project > img')), left = thumbs.length;
+    document.body.classList.add('loading');
+    function one() { left--; if (left <= 0) { ready(); } }
+    thumbs.forEach(function (im) {
+      im.loading = 'eager';
+      im.addEventListener('load', function () { clearTimeout(refreshTimer); refreshTimer = setTimeout(refreshMosaic, 150); });
+      if (im.complete) { one(); } else { im.addEventListener('load', one); im.addEventListener('error', one); }
+    });
+    if (!left) { ready(); }
+    setTimeout(ready, 1400);
+  })();
 
   // 4. Views, driven by the link after the #
   var firstRoute = true;
@@ -1412,6 +1862,7 @@ A deserted house on Chakhrukhadze Street in Tbilisi. According to Google Maps im
   }
   window.addEventListener('hashchange', route);
   route();
+  })();
 </script>
 </body>
 </html>
