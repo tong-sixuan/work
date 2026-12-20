@@ -167,6 +167,14 @@
     .tile { padding:1.5rem 1.25rem 3.5rem; }
     #grid { padding:.25rem .5rem 8px; }
     .mrow { gap:8px; margin-bottom:8px; }
+       .tile .sc-index col:first-child {
+  width: 6.5rem;
+}
+
+.tile .sc-index td.d {
+  overflow: visible;
+  text-overflow: clip;
+}
   }
   @media (prefers-reduced-motion: reduce) {
     #plane, #visualPane, #floor, .cue::after, .project::after, .gtrack, .gview { transition:none; }
