@@ -233,10 +233,18 @@
 }
   /* The index under a scene: date and title, in the proportion 1 to 5, on every screen */
   .tile .sc-index { width:100%; table-layout:fixed; border-collapse:collapse; margin-top:0; }
-  .tile .sc-index col:first-child { width:16.6667%; }
+.tile .sc-index {
+  width:100%;
+  table-layout:auto;
+  border-collapse:collapse;
+}
   .tile .sc-index th { text-align:left; font-weight:400; font-size:.85rem; color:var(--mute); padding:0 1rem .45rem 0; }
   .tile .sc-index td { text-align:left; vertical-align:top; padding:.5rem 1rem .5rem 0; border-top:1px solid var(--block); }
-  .tile .sc-index td.d { color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tile .sc-index td.d,
+.tile .sc-index th:first-child {
+  white-space:nowrap;
+  width:1%;
+}
   /* All index titles start black. Only the row matching a tapped image receives its palette colour. */
   .tile .sc-index td.t .entry-title { color:#000000; font-family:var(--sans); }
   .tile .sc-index td.t .entry-title.is-selected { color:var(--ov, #000000); }
